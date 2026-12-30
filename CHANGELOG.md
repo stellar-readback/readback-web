@@ -12,3 +12,4 @@
 - Results show transaction conditions (fee, fee-bump payer/inner fee, memo or "No memo", time limits or "No time limit", ledger limits, sequence rules, and extra signers), explain classic operations (`payment`, `createAccount`, `changeTrust`, `setOptions`, `accountMerge`) with cautions and collapsible raw details, display recursive permission delegates, and show full sentences for all bundled contract intents across English, Spanish, and French.
 - Overly long text is refused immediately without storing or sending it.
 - The page asks before it sends a transaction hash, because a private key can look the same.
+- The page says beside a value that it is 0, the largest number, or a time in the past.
