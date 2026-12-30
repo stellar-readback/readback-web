@@ -1,0 +1,241 @@
+// SPEC section 2 (rules 2, 6 and 7) and section 7: the first page
+import { Keypair } from "@stellar/stellar-sdk";
+import {
+  addr, authEntry, contract, credentials, envelope as envelopeFrom, feeBump, i128, invocationJson, invokeOp, type Json, legacyPreimage,
+  paymentOp, preimageWithAddress, struct, TESTNET, TOKEN, USDC_ISSUER, USDC_SAC,
+} from "../../../readback-core/tests/helpers/build.ts";
+import { MESSAGES } from "../../lib/messages.ts";
+import { ALICE, asset, BOB, CAROL, deploy, expect, keyBytes, labelFile, open, phrase, read, test } from "../helpers/page.ts";
+
+const t = MESSAGES.en;
+const envelope = (operations: Json[]): string => envelopeFrom(operations, ALICE);
+const HASH = "ab".repeat(32);
+const short = (id: string): string => `${id.slice(0, 5)}…${id.slice(-5)}`;
+const send = (token: string, from = ALICE) => ({ contract: token, fn: "transfer", args: [addr(from), addr(BOB), i128(250_000_000)] as Json[] });
+const sentence = (amount: string, to = BOB): string => phrase("en", "Send tokens", { Amount: amount, Recipient: short(to) });
+
+test.describe("examples without a network", () => {
+  // The facts come from the XDR of the three examples, read with the Stellar SDK.
+  const RECEIVER = "GDEZZGDKKC36BUTO3YH27K5BLKO42NC7CBH4QTUAIZLK3E5XGOI6V2X6";
+  test("all three work, and nothing is requested", async ({ page, net, context }) => {
+    net.down = true;
+    await open(page);
+    await context.setOffline(true);
+    const main = page.getByRole("region", { name: t.result.title });
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+
+    await button(t.check.example.transfer).click();
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 USDC", RECEIVER));
+    await expect(main.getByText(RECEIVER).first()).toBeVisible(); // the full address
+    await expect(main.getByText(t.check.exampleNote)).toBeVisible();
+
+    await button(t.check.example.swap).click();
+    await expect(page.getByTestId("sentence")).toHaveText(phrase("en", "Swap tokens", { "You pay": "100 XLM", "Min. received": "24 USDC" }));
+    await expect(main.getByText(/January 1, 2027/).first()).toBeVisible();
+    await expect(main.getByText(t.result.draft)).toBeVisible();
+
+    await button(t.check.example.unknown).click();
+    await expect(main.getByText(t.result.notExplained, { exact: true })).toBeVisible();
+    // The warning must be on the call and also on the permission.
+    await expect(main.getByRole("article").getByText(t.result.unexplained)).toBeVisible();
+    await expect(main.locator("ul.tree").getByText(t.result.unexplained)).toBeVisible();
+    await expect(main.locator("li > details.raw").getByText("5000000")).toBeVisible(); // the raw call is open
+    expect(net.sent).toEqual([]);
+  });
+});
+
+test.describe("a pasted transaction", () => {
+  test("the sentence comes before the fields, the permissions and the full call", async ({ page }) => {
+    await open(page);
+    await read(page, envelope([invokeOp(send(USDC_SAC), [authEntry("source_account", invocationJson(send(USDC_SAC)))])]));
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 USDC"));
+    const top = async (selector: string): Promise<number> => (await page.locator(selector).first().boundingBox())?.y ?? NaN;
+    const places = [await top("[data-testid=sentence]"), await top(".strip .lines"), await top(".permissions"), await top("li > details.raw")];
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(places).not.toContain(NaN);
+    await page.locator("li > details.raw summary").last().click();
+    await expect(page.getByText("250000000").last()).toBeVisible();
+    await expect(page.getByText(USDC_ISSUER).first()).toBeVisible();
+  });
+
+  test("no request contains the transaction or an account of it", async ({ page, net }) => {
+    await open(page);
+    const text = envelope([invokeOp(send(TOKEN), [authEntry(credentials.v2(CAROL), invocationJson(send(TOKEN, CAROL)))])]);
+    await read(page, text);
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 POOL"));
+    expect(net.sent.length).toBeGreaterThan(0);
+    const bytes = Buffer.from(text, "base64");
+    const accounts = [ALICE, BOB, CAROL].map(keyBytes);
+    const parts = accounts.flatMap((account) => [0, 1, 2].map((lead) => Buffer.concat([Buffer.alloc(lead), account]).toString("base64").slice(4, 40)));
+    expect(parts.filter((part) => text.includes(part)).length).toBeGreaterThanOrEqual(3); // this search finds the accounts in the transaction
+    for (const { url, body } of [...net.sent, ...net.own]) {
+      const all = `${url} ${decodeURIComponent(url)} ${body}`;
+      expect(all).not.toContain(text);
+      // The contract ID is permitted, so search for the accounts: base64 writes the same bytes in three ways.
+      for (const part of parts) expect(all).not.toContain(part);
+      expect(all).not.toContain(bytes.toString("hex").slice(0, 80));
+      for (const id of [ALICE, BOB, CAROL]) expect(all).not.toContain(id);
+      const { params } = JSON.parse(body || "{}") as { params?: { keys?: string[]; transaction?: string } };
+      for (const part of [...(params?.keys ?? []), params?.transaction ?? ""]) {
+        for (const account of accounts) expect(Buffer.from(part, "base64").includes(account)).toBe(false);
+      }
+    }
+    expect(page.url()).not.toContain(text.slice(0, 20));
+    const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]));
+    expect(stored).not.toContain(text.slice(0, 40));
+  });
+
+  test("an amount with an unverified name is marked near the sentence", async ({ page }) => {
+    await open(page);
+    await read(page, envelope([invokeOp(send(TOKEN))]));
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 POOL"));
+    const strip = page.locator(".strip");
+    await expect(strip.getByText(t.result.unverified("25 POOL"))).toBeVisible();
+    await expect(strip.locator("details")).toHaveCount(0); // the mark is not in the full call
+    await expect(strip.getByText(t.result.allKnown)).toHaveCount(0);
+  });
+
+  test("an unverified name is also marked in the permission list", async ({ page }) => {
+    await open(page);
+    await read(page, envelope([paymentOp(BOB, "10000000"), invokeOp(send(USDC_SAC), [authEntry(credentials.v2(CAROL), invocationJson(send(TOKEN, CAROL)))])]));
+    const node = page.locator(".permissions .node");
+    await expect(node).toContainText("25 POOL");
+    await expect(page.locator(".permissions").getByText(t.result.unverified("25 POOL"))).toBeVisible();
+  });
+
+  test("a token that imitates USDC is marked", async ({ page, net }) => {
+    const imitation = contract(77);
+    deploy(net.ledger, imitation, "Soroswap pair token");
+    net.ledger.results["symbol"] = { string: "USDC" };
+    await open(page);
+    await read(page, envelope([invokeOp(send(imitation))]));
+    await expect(page.locator(".strip").getByText(t.result.unverified("25 USDC"))).toBeVisible();
+    await expect(page.getByText(t.result.issuer("circle.com"))).toHaveCount(0);
+  });
+
+  test("a Stellar asset with a false name in its contract is not explained", async ({ page, net }) => {
+    const other = contract(78);
+    asset(net.ledger, other, `USDC:${USDC_ISSUER}`); // the ID is not the hash of this asset
+    await open(page);
+    await read(page, envelope([invokeOp(send(other))]));
+    await expect(page.locator(".strip").getByText(t.result.notExplained, { exact: true })).toBeVisible();
+    await expect(page.getByTestId("sentence")).not.toContainText("USDC");
+  });
+
+  test("list items that have no label give a caution near the sentence", async ({ page, net }) => {
+    const pool = contract(79);
+    deploy(net.ledger, pool, "Blend lending pool v2");
+    const { fields = [] } = labelFile("Blend lending pool v2").file.descriptor.functions["submit"] ?? {};
+    const covered = new Set(fields.filter(({ path }) => path[0] === "requests").map(({ path }) => path[1])).size;
+    expect(covered).toBeGreaterThan(0);
+    const request = struct({ address: addr(USDC_SAC), amount: i128(10_000_000), request_type: { u32: 0 } });
+    const args = [addr(ALICE), addr(ALICE), addr(ALICE), { vec: Array.from({ length: covered + 2 }, () => request) }];
+    await open(page);
+    await read(page, envelope([invokeOp({ contract: pool, fn: "submit", args })]));
+    await expect(page.locator(".strip").getByText(t.result.explained, { exact: true })).toBeVisible();
+    await expect(page.locator(".strip").getByText(t.result.unshown(2))).toBeVisible();
+  });
+
+  test("each operation is shown, and one that Readback does not explain says so", async ({ page }) => {
+    await open(page);
+    await read(page, feeBump([paymentOp(BOB, "10000000"), invokeOp(send(USDC_SAC))], ALICE, CAROL));
+    await expect(page.getByText(t.result.step(1, 2))).toBeVisible();
+    await expect(page.getByText(t.result.step(2, 2))).toBeVisible();
+    await expect(page.getByText(t.result.notExplained, { exact: true })).toBeVisible();
+    await expect(page.locator(".account").getByText(CAROL)).toBeVisible();
+  });
+
+  test("a permission that is signed alone, of the new type and of the old type", async ({ page }) => {
+    await open(page);
+    await read(page, preimageWithAddress(ALICE, invocationJson(send(USDC_SAC)), 4242));
+    await expect(page.locator(".permissions")).toContainText("25 USDC");
+    await expect(page.locator(".permissions")).toContainText(t.result.expires(4242));
+    await read(page, legacyPreimage(invocationJson(send(USDC_SAC))));
+    await expect(page.locator(".permissions")).toContainText(t.result.oldType);
+    await expect(page.locator(".node-sentence")).not.toContainText("25 USDC");
+  });
+
+  test("text for the other network says so", async ({ page }) => {
+    await open(page);
+    await read(page, preimageWithAddress(ALICE, invocationJson(send(USDC_SAC)), 4242, TESTNET));
+    await expect(page.getByRole("alert").filter({ hasText: t.problems.wrong_network })).toBeVisible();
+  });
+
+  test("a network error is not an explanation", async ({ page, net }) => {
+    net.down = true;
+    await open(page);
+    await read(page, envelope([invokeOp(send(USDC_SAC))]));
+    await expect(page.getByRole("alert").filter({ hasText: t.problems.network })).toBeVisible();
+    await expect(page.getByTestId("sentence")).toHaveCount(0);
+  });
+
+  test("new text removes the old result", async ({ page }) => {
+    await open(page);
+    await read(page, envelope([invokeOp(send(USDC_SAC))]));
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 USDC"));
+    await page.locator("#input").fill("something else");
+    await expect(page.getByTestId("sentence")).toHaveCount(0);
+  });
+});
+
+test.describe("a transaction hash", () => {
+  test("a failed transaction shows its notice above the sentence", async ({ page, net }) => {
+    net.ledger.ran(HASH, envelope([invokeOp(send(USDC_SAC))]), 500, "FAILED");
+    await open(page);
+    await read(page, HASH);
+    const notice = page.getByText(t.result.failed(500));
+    await expect(notice).toBeVisible();
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 USDC"));
+    expect((await notice.boundingBox())?.y).toBeLessThan((await page.getByTestId("sentence").boundingBox())?.y ?? 0);
+  });
+
+  test("a transaction that ran does not show the notice", async ({ page, net }) => {
+    net.ledger.ran(HASH, envelope([invokeOp(send(USDC_SAC))]), 500, "SUCCESS");
+    await open(page);
+    await read(page, HASH);
+    await expect(page.getByText(t.result.done(500))).toBeVisible();
+    await expect(page.getByText(t.result.failed(500))).toHaveCount(0);
+  });
+
+  test("a contract that changed later is not explained", async ({ page, net }) => {
+    net.ledger.ran(HASH, envelope([invokeOp(send(TOKEN))]), 99, "SUCCESS"); // the instance changed at ledger 100
+    await open(page);
+    await read(page, HASH);
+    await expect(page.locator(".strip").getByText(t.result.notExplained, { exact: true })).toBeVisible();
+  });
+
+  test("a hash that the server does not have", async ({ page }) => {
+    await open(page);
+    await read(page, HASH);
+    await expect(page.getByRole("alert").filter({ hasText: t.problems.not_found })).toBeVisible();
+  });
+});
+
+test.describe("a secret is refused", () => {
+  const WORDS = "legal winner thank year wave sausage worth useful legal winner thank yellow"; // the public test phrase of BIP-39
+  for (const [name, make] of [
+    ["a secret key", () => Keypair.random().secret()],
+    ["a secret key in a sentence", () => `my key: ${Keypair.random().secret()} ok?`],
+    ["a seed phrase", () => WORDS],
+  ] as const) {
+    test(name, async ({ page, net }) => {
+      const secret = make();
+      await open(page);
+      await page.locator("#input").fill(secret);
+      await expect(page.locator("#input")).toHaveValue("");
+      await expect(page.getByRole("alert").filter({ hasText: t.problems.secret })).toBeVisible();
+      const left = await page.evaluate(() => document.documentElement.outerHTML + JSON.stringify([{ ...localStorage }, { ...sessionStorage }]) + location.href);
+      expect(left.includes(secret)).toBe(false);
+      expect([...net.sent, ...net.own].some(({ url, body }) => (url + body).includes(secret))).toBe(false);
+      expect(net.sent).toEqual([]);
+    });
+  }
+
+  test("typed one character at a time", async ({ page }) => {
+    const secret = Keypair.random().secret();
+    await open(page);
+    await page.locator("#input").pressSequentially(secret);
+    await expect(page.locator("#input")).toHaveValue("");
+    await expect(page.getByRole("alert").filter({ hasText: t.problems.secret })).toBeVisible();
+  });
+});

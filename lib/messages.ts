@@ -1,0 +1,320 @@
+import type { ExampleId } from "./examples.ts";
+import type { Problem } from "./reader.ts";
+
+export type Locale = "en" | "es" | "fr";
+export const LOCALES: Record<Locale, string> = { en: "English", es: "Español", fr: "Français" };
+
+export interface Messages {
+  /** Shown while no person has checked the translation. */
+  unreviewed: string;
+  skip: string;
+  nav: { label: string; check: string; editor: string; learn: string };
+  language: string;
+  network: string;
+  networks: { mainnet: string; testnet: string };
+  footer: string;
+  check: {
+    title: string; lead: string; field: string; hint: string; button: string; working: string; clear: string;
+    examples: string; example: Record<ExampleId, string>; exampleNote: string; privacy: string;
+  };
+  problems: Record<Problem, string>;
+  result: {
+    title: string; explained: string; notExplained: string; step: (n: number, all: number) => string;
+    failed: (ledger: number) => string; done: (ledger: number) => string;
+    from: string; feeFrom: string; details: string; contract: string; asset: string; function: string;
+    unknownTitle: string; allKnown: string;
+    omitted: (n: number) => string; unshown: (n: number) => string; unverified: (names: string) => string; unscaled: string;
+    otherIssuer: (code: string, domain: string) => string; issuer: (domain: string) => string; issuedBy: string;
+    unexplained: string; checkNetwork: string; danger: string; operation: Record<string, string>; otherOperation: string; upload: string;
+    labels: (name: string) => string; draft: string; source: string;
+    permissions: string; permissionsLead: string; noPermissions: string; by: string; unnamed: string; below: string;
+    creation: string; expires: (ledger: number) => string; oldType: string;
+    raw: string; rawLead: string; noArguments: string; caution: string;
+  };
+  editor: {
+    title: string; lead: string; choose: string; own: string; load: string; loading: string; bad: string; missing: string;
+    noInterface: string; fn: string; intent: string; intentHint: string; auth: string; authNone: string; authHint: string;
+    fields: string; path: string; pathHint: string; label: string; format: string; plain: string;
+    formats: Record<"amount" | "timestamp" | "duration" | "percent" | "bool" | "enum", string>;
+    token: string; self: string; decimals: string; yes: string; no: string; values: string; valuesHint: string;
+    add: string; remove: (label: string) => string; up: (label: string) => string; removeFunction: string; start: string;
+    errors: string; valid: string; preview: string; previewNote: string; json: string; download: string; next: string;
+  };
+  learn: { title: string; sections: { title: string; text: string[] }[]; cta: string };
+}
+
+const en: Messages = {
+  unreviewed: "",
+  skip: "Skip to the content",
+  nav: { label: "Pages", check: "Check", editor: "Label editor", learn: "Learn" },
+  language: "Language",
+  network: "Network",
+  networks: { mainnet: "Mainnet (real money)", testnet: "Testnet (practice)" },
+  footer: "Labels are statements by their authors. They do not show that a contract is honest. Readback never signs and never asks for a secret key.",
+  check: {
+    title: "Paste a transaction. Read what it does.",
+    lead: "Your wallet asks you to sign something. Copy it here first, and Readback says it back in plain words.",
+    field: "Transaction or transaction hash",
+    hint: "Never paste a secret key or recovery words. Nobody needs them to read a transaction.",
+    button: "Read it back", working: "Reading…", clear: "Clear",
+    examples: "Or look at an example:",
+    example: { transfer: "Send money", swap: "Swap tokens", unknown: "A call with no explanation" },
+    exampleNote: "This is an example, not your transaction. The contracts are real and the accounts are made up.",
+    privacy: "Your browser does the reading. The pasted transaction does not leave this page. The network server gets only contract IDs, or the hash if you paste one.",
+  },
+  problems: {
+    empty: "Paste a transaction first.",
+    secret: "That looked like a secret key or recovery words, so the field is now empty. Nothing was sent. If you pasted it on another site too, move your funds to a new account.",
+    unknown: "This is not a transaction that Readback knows. In your wallet, look for “Copy XDR” or “Transaction details”, and copy the full text.",
+    not_found: "The network server does not have this hash. It keeps only some days of history. Also check that the network at the top is correct.",
+    network: "The network server did not answer, so the call cannot be explained. This says nothing about the transaction itself. Try again in a minute.",
+    wrong_network: "This text is for the other network. Change the network at the top and try again.",
+    unreadable: "This text starts like a transaction, but it cannot be read. Copy it again, from the first to the last character.",
+  },
+  result: {
+    title: "What this transaction does", explained: "Explained", notExplained: "Not explained",
+    step: (n, all) => `Step ${n} of ${all}`,
+    failed: (ledger) => `This transaction failed in ledger ${ledger}. It did not do what is shown here. Only the fee was paid.`,
+    done: (ledger) => `This transaction already ran, in ledger ${ledger}. It cannot be stopped.`,
+    from: "Account", feeFrom: "Fee paid by", details: "Details", contract: "Contract", asset: "Asset", function: "Function",
+    unknownTitle: "What Readback does not know",
+    allKnown: "Readback found a label for each value it shows. It cannot know if the other side is honest.",
+    omitted: (n) => (n === 1 ? "One value has no label. It is in the full call below." : `${n} values have no label. They are in the full call below.`),
+    unshown: (n) => (n === 1 ? "One list item has no label. Read it in the full call before you sign." : `${n} list items have no label. Read them in the full call before you sign.`),
+    unverified: (names) => `The token contract itself gives the name and scale in “${names}”. Any contract can use any name.`,
+    unscaled: "The scale of a token is not known, so an amount is shown as a raw number.",
+    otherIssuer: (code, domain) => `This ${code} does not come from ${domain}. Another account made a token with the same name.`,
+    issuer: (domain) => `issued by ${domain}`, issuedBy: "issued by",
+    unexplained: "Readback cannot tell you what this step does. If you do not know why your wallet asks for it, do not sign.",
+    checkNetwork: "Check that the network at the top of the page is the network of this transaction.",
+    danger: "This kind of step can give away control of an account, or all its money. Do not sign it if you do not know exactly why.",
+    operation: {
+      payment: "A payment", createAccount: "Create an account", changeTrust: "Allow or remove an asset", setOptions: "Change the settings of an account",
+      accountMerge: "Close an account and send all its XLM away", pathPaymentStrictSend: "A payment that also exchanges", pathPaymentStrictReceive: "A payment that also exchanges",
+      manageSellOffer: "An offer to sell", manageBuyOffer: "An offer to buy", restoreFootprint: "Restore old contract data", extendFootprintTtl: "Keep contract data for longer",
+    },
+    otherOperation: "An operation of the type", upload: "Upload or create a contract",
+    labels: (name) => `Labels: ${name}.`, draft: "Draft. No person has reviewed them.", source: "Source code",
+    permissions: "What you give permission for", permissionsLead: "A signature approves this list. A contract can use a permission only for the calls shown here.",
+    noPermissions: "This step asks for no contract permission.",
+    by: "Permission from", unnamed: "an account that this text does not name", below: "This also permits:",
+    creation: "Create a new contract. Readback does not explain this.",
+    expires: (ledger) => `This permission ends at ledger ${ledger}.`,
+    oldType: "This is an old type of permission. The signature does not include the account address.",
+    raw: "Full call", rawLead: "These are the exact values. Nothing is left out.", noArguments: "This call has no values.", caution: "Caution",
+  },
+  editor: {
+    title: "Write labels for a contract",
+    lead: "A label file tells wallets how to show a call in plain words. Choose a contract, name its values, and download the file.",
+    choose: "Contract with a label file", own: "Or a contract ID", load: "Load", loading: "Loading…",
+    bad: "A contract ID starts with C and has 56 characters.", missing: "This contract is not on the selected network, or it is a Stellar asset, which needs no labels.",
+    noInterface: "This contract does not publish its interface, so nobody can write labels for it.",
+    fn: "Function", intent: "What it does", intentHint: "A few English words, such as Send tokens.",
+    auth: "Who must approve", authNone: "Not stated",
+    authHint: "Set this only after you read the source code. It states that the function asks this one address to approve, and no other.",
+    fields: "Values to show", path: "Value", pathHint: "The name of an input. Add steps with a dot, such as requests.0.amount.",
+    label: "Label", format: "Show as", plain: "As it is",
+    formats: { amount: "Token amount", timestamp: "Date and time", duration: "Length of time", percent: "Percent", bool: "Yes or no words", enum: "A word for each number" },
+    token: "Token address is in", self: "This contract is the token", decimals: "Decimal places", yes: "Text for yes", no: "Text for no",
+    values: "Words", valuesHint: "One on each line, such as 0=Supply.",
+    add: "Add a value", remove: (label) => `Remove ${label}`, up: (label) => `Move ${label} up`, removeFunction: "Remove these labels", start: "Write labels for this function",
+    errors: "Fix these first", valid: "The labels agree with the contract.",
+    preview: "Live result", previewNote: "This uses made-up values, not a real call.",
+    json: "Label file", download: "Download JSON", next: "To share it, add the file to readback-labels. A person must review it before its status can change from draft.",
+  },
+  learn: {
+    title: "Before you sign",
+    sections: [
+      { title: "What a transaction is", text: ["A transaction is an instruction to a shared record book that many computers keep. On the Stellar network it can send money, swap one kind of money for another, or tell a program to do something.", "When the network accepts it, nobody can take it back. No bank and no support desk can undo it."] },
+      { title: "What signing means", text: ["Your wallet holds a secret key. Signing uses that key to say “I agree to this”. The key itself never needs to leave your wallet.", "A website can ask your wallet to sign anything. The button can say “Claim your prize” while the transaction says “Send all my money”. Read the transaction, not the button."] },
+      { title: "What Readback does", text: ["Pilots repeat an instruction to the control tower before they act on it. That is called a readback, and it finds mistakes in time. This page does the same with a transaction.", "It reads the contents and compares them with a label file. A label file is a list of plain words that somebody wrote for one contract. If the two do not agree, Readback shows no explanation at all."] },
+      { title: "What it cannot do", text: ["Readback cannot tell you if a person or a contract is honest. A clear sentence is not a recommendation.", "If a step is not explained, you do not know what it does. It is correct to stop there and ask somebody."] },
+      { title: "Three habits that help", text: ["Never give your secret key or recovery words to a person or a website. This includes websites that say they will help you.", "Compare the amount and the receiver with what you wanted to do.", "If somebody tells you to hurry, stop."] },
+    ],
+    cta: "Check a transaction",
+  },
+};
+
+const es: Messages = {
+  unreviewed: "Ninguna persona ha revisado todavía esta traducción.",
+  skip: "Ir al contenido",
+  nav: { label: "Páginas", check: "Comprobar", editor: "Editor de etiquetas", learn: "Aprender" },
+  language: "Idioma", network: "Red",
+  networks: { mainnet: "Mainnet (dinero real)", testnet: "Testnet (práctica)" },
+  footer: "Las etiquetas son declaraciones de sus autores. No demuestran que un contrato sea honesto. Readback nunca firma y nunca pide una clave secreta.",
+  check: {
+    title: "Pega una transacción. Lee lo que hace.",
+    lead: "Tu billetera te pide firmar algo. Cópialo aquí primero y Readback lo repite con palabras sencillas.",
+    field: "Transacción o hash de una transacción",
+    hint: "Nunca pegues una clave secreta ni palabras de recuperación. Nadie las necesita para leer una transacción.",
+    button: "Leer la transacción", working: "Leyendo…", clear: "Borrar",
+    examples: "O mira un ejemplo:",
+    example: { transfer: "Enviar dinero", swap: "Cambiar tokens", unknown: "Una llamada sin explicación" },
+    exampleNote: "Esto es un ejemplo, no tu transacción. Los contratos son reales y las cuentas son inventadas.",
+    privacy: "Tu navegador hace la lectura. La transacción pegada no sale de esta página. El servidor de la red solo recibe identificadores de contratos, o el hash si pegas uno.",
+  },
+  problems: {
+    empty: "Primero pega una transacción.",
+    secret: "Eso parecía una clave secreta o palabras de recuperación, así que el campo ahora está vacío. No se envió nada. Si también lo pegaste en otro sitio, mueve tus fondos a una cuenta nueva.",
+    unknown: "Esto no es una transacción que Readback conozca. En tu billetera, busca “Copiar XDR” o “Detalles de la transacción” y copia el texto completo.",
+    not_found: "El servidor de la red no tiene este hash. Solo guarda algunos días de historial. Comprueba también que la red de arriba sea la correcta.",
+    network: "El servidor de la red no respondió, así que la llamada no se puede explicar. Esto no dice nada sobre la transacción en sí. Inténtalo de nuevo en un minuto.",
+    wrong_network: "Este texto es para la otra red. Cambia la red arriba e inténtalo de nuevo.",
+    unreadable: "Este texto empieza como una transacción, pero no se puede leer. Cópialo otra vez, desde el primer carácter hasta el último.",
+  },
+  result: {
+    title: "Lo que hace esta transacción", explained: "Con explicación", notExplained: "Sin explicación",
+    step: (n, all) => `Paso ${n} de ${all}`,
+    failed: (ledger) => `Esta transacción falló en el ledger ${ledger}. No hizo lo que se muestra aquí. Solo se pagó la comisión.`,
+    done: (ledger) => `Esta transacción ya se ejecutó, en el ledger ${ledger}. No se puede detener.`,
+    from: "Cuenta", feeFrom: "Paga la comisión", details: "Detalles", contract: "Contrato", asset: "Activo", function: "Función",
+    unknownTitle: "Lo que Readback no sabe",
+    allKnown: "Readback encontró una etiqueta para cada valor que muestra. No puede saber si la otra parte es honesta.",
+    omitted: (n) => (n === 1 ? "Un valor no tiene etiqueta. Está en la llamada completa, más abajo." : `${n} valores no tienen etiqueta. Están en la llamada completa, más abajo.`),
+    unshown: (n) => (n === 1 ? "Un elemento de una lista no tiene etiqueta. Léelo en la llamada completa antes de firmar." : `${n} elementos de una lista no tienen etiqueta. Léelos en la llamada completa antes de firmar.`),
+    unverified: (names) => `El propio contrato del token da el nombre y la escala en “${names}”. Cualquier contrato puede usar cualquier nombre.`,
+    unscaled: "No se conoce la escala de un token, así que una cantidad se muestra como número sin escala.",
+    otherIssuer: (code, domain) => `Este ${code} no viene de ${domain}. Otra cuenta creó un token con el mismo nombre.`,
+    issuer: (domain) => `emitido por ${domain}`, issuedBy: "emitido por",
+    unexplained: "Readback no puede decirte qué hace este paso. Si no sabes por qué tu billetera lo pide, no firmes.",
+    checkNetwork: "Comprueba que la red de arriba sea la red de esta transacción.",
+    danger: "Este tipo de paso puede entregar el control de una cuenta o todo su dinero. No lo firmes si no sabes exactamente por qué.",
+    operation: {
+      payment: "Un pago", createAccount: "Crear una cuenta", changeTrust: "Permitir o quitar un activo", setOptions: "Cambiar la configuración de una cuenta",
+      accountMerge: "Cerrar una cuenta y enviar todos sus XLM", pathPaymentStrictSend: "Un pago que también cambia moneda", pathPaymentStrictReceive: "Un pago que también cambia moneda",
+      manageSellOffer: "Una oferta de venta", manageBuyOffer: "Una oferta de compra", restoreFootprint: "Restaurar datos antiguos de un contrato", extendFootprintTtl: "Conservar más tiempo los datos de un contrato",
+    },
+    otherOperation: "Una operación del tipo", upload: "Subir o crear un contrato",
+    labels: (name) => `Etiquetas: ${name}.`, draft: "Borrador. Ninguna persona las ha revisado.", source: "Código fuente",
+    permissions: "Lo que permites", permissionsLead: "Una firma aprueba esta lista. Un contrato solo puede usar un permiso para las llamadas que se muestran aquí.",
+    noPermissions: "Este paso no pide permiso para ningún contrato.",
+    by: "Permiso de", unnamed: "una cuenta que este texto no nombra", below: "Esto también permite:",
+    creation: "Crear un contrato nuevo. Readback no explica esto.",
+    expires: (ledger) => `Este permiso termina en el ledger ${ledger}.`,
+    oldType: "Es un tipo antiguo de permiso. La firma no incluye la dirección de la cuenta.",
+    raw: "Llamada completa", rawLead: "Estos son los valores exactos. No falta nada.", noArguments: "Esta llamada no tiene valores.", caution: "Atención",
+  },
+  editor: {
+    title: "Escribe etiquetas para un contrato",
+    lead: "Un archivo de etiquetas dice a las billeteras cómo mostrar una llamada con palabras sencillas. Elige un contrato, nombra sus valores y descarga el archivo.",
+    choose: "Contrato con archivo de etiquetas", own: "O un identificador de contrato", load: "Cargar", loading: "Cargando…",
+    bad: "Un identificador de contrato empieza con C y tiene 56 caracteres.", missing: "Este contrato no está en la red elegida, o es un activo de Stellar, que no necesita etiquetas.",
+    noInterface: "Este contrato no publica su interfaz, así que nadie puede escribir etiquetas para él.",
+    fn: "Función", intent: "Qué hace", intentHint: "Unas palabras en inglés, por ejemplo Send tokens.",
+    auth: "Quién debe aprobar", authNone: "No indicado",
+    authHint: "Indícalo solo después de leer el código fuente. Declara que la función pide la aprobación de esta dirección y de ninguna otra.",
+    fields: "Valores que se muestran", path: "Valor", pathHint: "El nombre de una entrada. Añade pasos con un punto, por ejemplo requests.0.amount.",
+    label: "Etiqueta", format: "Mostrar como", plain: "Tal como es",
+    formats: { amount: "Cantidad de un token", timestamp: "Fecha y hora", duration: "Duración", percent: "Porcentaje", bool: "Palabras para sí o no", enum: "Una palabra para cada número" },
+    token: "La dirección del token está en", self: "Este contrato es el token", decimals: "Cifras decimales", yes: "Texto para sí", no: "Texto para no",
+    values: "Palabras", valuesHint: "Una en cada línea, por ejemplo 0=Supply.",
+    add: "Añadir un valor", remove: (label) => `Quitar ${label}`, up: (label) => `Subir ${label}`, removeFunction: "Quitar estas etiquetas", start: "Escribir etiquetas para esta función",
+    errors: "Corrige esto primero", valid: "Las etiquetas corresponden al contrato.",
+    preview: "Resultado en vivo", previewNote: "Usa valores inventados, no una llamada real.",
+    json: "Archivo de etiquetas", download: "Descargar JSON", next: "Para compartirlo, añade el archivo a readback-labels. Una persona debe revisarlo antes de que deje de ser un borrador.",
+  },
+  learn: {
+    title: "Antes de firmar",
+    sections: [
+      { title: "Qué es una transacción", text: ["Una transacción es una instrucción para un libro de cuentas compartido que guardan muchos ordenadores. En la red Stellar puede enviar dinero, cambiar un tipo de dinero por otro o decirle a un programa que haga algo.", "Cuando la red la acepta, nadie puede deshacerla. Ni un banco ni un servicio de ayuda pueden anularla."] },
+      { title: "Qué significa firmar", text: ["Tu billetera guarda una clave secreta. Firmar usa esa clave para decir “estoy de acuerdo”. La clave nunca tiene que salir de tu billetera.", "Un sitio web puede pedir a tu billetera que firme cualquier cosa. El botón puede decir “Recibe tu premio” mientras la transacción dice “Enviar todo mi dinero”. Lee la transacción, no el botón."] },
+      { title: "Qué hace Readback", text: ["Los pilotos repiten una instrucción a la torre de control antes de cumplirla. En inglés eso se llama readback, y descubre errores a tiempo. Esta página hace lo mismo con una transacción.", "Lee el contenido y lo compara con un archivo de etiquetas: una lista de palabras sencillas que alguien escribió para un contrato. Si no coinciden, Readback no muestra ninguna explicación."] },
+      { title: "Lo que no puede hacer", text: ["Readback no puede decirte si una persona o un contrato es honesto. Una frase clara no es una recomendación.", "Si un paso no tiene explicación, no sabes qué hace. Es correcto parar y preguntar a alguien."] },
+      { title: "Tres costumbres que ayudan", text: ["Nunca des tu clave secreta ni tus palabras de recuperación a una persona o a un sitio web. Tampoco a los sitios que dicen que te van a ayudar.", "Compara la cantidad y el destinatario con lo que querías hacer.", "Si alguien te mete prisa, para."] },
+    ],
+    cta: "Comprobar una transacción",
+  },
+};
+
+const fr: Messages = {
+  unreviewed: "Personne n’a encore relu cette traduction.",
+  skip: "Aller au contenu",
+  nav: { label: "Pages", check: "Vérifier", editor: "Éditeur d’étiquettes", learn: "Apprendre" },
+  language: "Langue", network: "Réseau",
+  networks: { mainnet: "Mainnet (argent réel)", testnet: "Testnet (essais)" },
+  footer: "Les étiquettes sont des déclarations de leurs auteurs. Elles ne prouvent pas qu’un contrat est honnête. Readback ne signe jamais et ne demande jamais de clé secrète.",
+  check: {
+    title: "Collez une transaction. Lisez ce qu’elle fait.",
+    lead: "Votre portefeuille vous demande de signer. Copiez d’abord le texte ici, et Readback le répète avec des mots simples.",
+    field: "Transaction ou hash de transaction",
+    hint: "Ne collez jamais une clé secrète ou des mots de récupération. Personne n’en a besoin pour lire une transaction.",
+    button: "Lire la transaction", working: "Lecture…", clear: "Effacer",
+    examples: "Ou regardez un exemple :",
+    example: { transfer: "Envoyer de l’argent", swap: "Échanger des jetons", unknown: "Un appel sans explication" },
+    exampleNote: "Ceci est un exemple, pas votre transaction. Les contrats sont réels et les comptes sont inventés.",
+    privacy: "Votre navigateur fait la lecture. La transaction collée ne quitte pas cette page. Le serveur du réseau reçoit seulement des identifiants de contrats, ou le hash si vous en collez un.",
+  },
+  problems: {
+    empty: "Collez d’abord une transaction.",
+    secret: "Ce texte ressemblait à une clé secrète ou à des mots de récupération, donc le champ est maintenant vide. Rien n’a été envoyé. Si vous l’avez aussi collé sur un autre site, déplacez vos fonds vers un nouveau compte.",
+    unknown: "Readback ne reconnaît pas de transaction dans ce texte. Dans votre portefeuille, cherchez « Copier XDR » ou « Détails de la transaction », et copiez tout le texte.",
+    not_found: "Le serveur du réseau n’a pas ce hash. Il garde seulement quelques jours d’historique. Vérifiez aussi que le réseau choisi en haut est le bon.",
+    network: "Le serveur du réseau n’a pas répondu, donc l’appel ne peut pas être expliqué. Cela ne dit rien sur la transaction elle-même. Réessayez dans une minute.",
+    wrong_network: "Ce texte est pour l’autre réseau. Changez le réseau en haut et réessayez.",
+    unreadable: "Ce texte commence comme une transaction, mais il est illisible. Copiez-le de nouveau, du premier au dernier caractère.",
+  },
+  result: {
+    title: "Ce que fait cette transaction", explained: "Expliqué", notExplained: "Non expliqué",
+    step: (n, all) => `Étape ${n} sur ${all}`,
+    failed: (ledger) => `Cette transaction a échoué dans le ledger ${ledger}. Elle n’a pas fait ce qui est affiché ici. Seuls les frais ont été payés.`,
+    done: (ledger) => `Cette transaction a déjà été exécutée, dans le ledger ${ledger}. Elle ne peut pas être arrêtée.`,
+    from: "Compte", feeFrom: "Frais payés par", details: "Détails", contract: "Contrat", asset: "Actif", function: "Fonction",
+    unknownTitle: "Ce que Readback ne sait pas",
+    allKnown: "Readback a trouvé une étiquette pour chaque valeur affichée. Il ne peut pas savoir si l’autre partie est honnête.",
+    omitted: (n) => (n === 1 ? "Une valeur n’a pas d’étiquette. Elle est dans l’appel complet, plus bas." : `${n} valeurs n’ont pas d’étiquette. Elles sont dans l’appel complet, plus bas.`),
+    unshown: (n) => (n === 1 ? "Un élément de liste n’a pas d’étiquette. Lisez-le dans l’appel complet avant de signer." : `${n} éléments de liste n’ont pas d’étiquette. Lisez-les dans l’appel complet avant de signer.`),
+    unverified: (names) => `Le contrat du jeton donne lui-même le nom et l’échelle dans « ${names} ». Un contrat peut utiliser n’importe quel nom.`,
+    unscaled: "L’échelle d’un jeton n’est pas connue, donc un montant est affiché comme nombre brut.",
+    otherIssuer: (code, domain) => `Ce ${code} ne vient pas de ${domain}. Un autre compte a créé un jeton avec le même nom.`,
+    issuer: (domain) => `émis par ${domain}`, issuedBy: "émis par",
+    unexplained: "Readback ne peut pas dire ce que fait cette étape. Si vous ne savez pas pourquoi votre portefeuille la demande, ne signez pas.",
+    checkNetwork: "Vérifiez que le réseau choisi en haut de la page est celui de cette transaction.",
+    danger: "Ce type d’étape peut donner le contrôle d’un compte, ou tout son argent. Ne signez pas si vous ne savez pas exactement pourquoi.",
+    operation: {
+      payment: "Un paiement", createAccount: "Créer un compte", changeTrust: "Autoriser ou retirer un actif", setOptions: "Changer les réglages d’un compte",
+      accountMerge: "Fermer un compte et envoyer tous ses XLM", pathPaymentStrictSend: "Un paiement avec échange", pathPaymentStrictReceive: "Un paiement avec échange",
+      manageSellOffer: "Une offre de vente", manageBuyOffer: "Une offre d’achat", restoreFootprint: "Restaurer d’anciennes données de contrat", extendFootprintTtl: "Garder plus longtemps des données de contrat",
+    },
+    otherOperation: "Une opération du type", upload: "Envoyer ou créer un contrat",
+    labels: (name) => `Étiquettes : ${name}.`, draft: "Brouillon. Personne ne les a relues.", source: "Code source",
+    permissions: "Ce que vous autorisez", permissionsLead: "Une signature approuve cette liste. Un contrat peut utiliser une permission seulement pour les appels affichés ici.",
+    noPermissions: "Cette étape ne demande aucune permission de contrat.",
+    by: "Permission de", unnamed: "un compte que ce texte ne nomme pas", below: "Cela autorise aussi :",
+    creation: "Créer un nouveau contrat. Readback n’explique pas cela.",
+    expires: (ledger) => `Cette permission se termine au ledger ${ledger}.`,
+    oldType: "C’est un ancien type de permission. La signature ne contient pas l’adresse du compte.",
+    raw: "Appel complet", rawLead: "Ce sont les valeurs exactes. Rien ne manque.", noArguments: "Cet appel n’a pas de valeurs.", caution: "Attention",
+  },
+  editor: {
+    title: "Écrire des étiquettes pour un contrat",
+    lead: "Un fichier d’étiquettes dit aux portefeuilles comment afficher un appel avec des mots simples. Choisissez un contrat, nommez ses valeurs et téléchargez le fichier.",
+    choose: "Contrat avec un fichier d’étiquettes", own: "Ou un identifiant de contrat", load: "Charger", loading: "Chargement…",
+    bad: "Un identifiant de contrat commence par C et a 56 caractères.", missing: "Ce contrat n’est pas sur le réseau choisi, ou c’est un actif Stellar, qui n’a pas besoin d’étiquettes.",
+    noInterface: "Ce contrat ne publie pas son interface, donc personne ne peut écrire d’étiquettes pour lui.",
+    fn: "Fonction", intent: "Ce qu’elle fait", intentHint: "Quelques mots en anglais, par exemple Send tokens.",
+    auth: "Qui doit approuver", authNone: "Non indiqué",
+    authHint: "À indiquer seulement après lecture du code source. Cela déclare que la fonction demande l’accord de cette adresse et d’aucune autre.",
+    fields: "Valeurs à afficher", path: "Valeur", pathHint: "Le nom d’une entrée. Ajoutez des étapes avec un point, par exemple requests.0.amount.",
+    label: "Étiquette", format: "Afficher comme", plain: "Tel quel",
+    formats: { amount: "Montant d’un jeton", timestamp: "Date et heure", duration: "Durée", percent: "Pourcentage", bool: "Des mots pour oui ou non", enum: "Un mot pour chaque nombre" },
+    token: "L’adresse du jeton est dans", self: "Ce contrat est le jeton", decimals: "Décimales", yes: "Texte pour oui", no: "Texte pour non",
+    values: "Mots", valuesHint: "Un par ligne, par exemple 0=Supply.",
+    add: "Ajouter une valeur", remove: (label) => `Retirer ${label}`, up: (label) => `Monter ${label}`, removeFunction: "Retirer ces étiquettes", start: "Écrire des étiquettes pour cette fonction",
+    errors: "À corriger d’abord", valid: "Les étiquettes correspondent au contrat.",
+    preview: "Résultat en direct", previewNote: "Avec des valeurs inventées, pas un appel réel.",
+    json: "Fichier d’étiquettes", download: "Télécharger le JSON", next: "Pour le partager, ajoutez le fichier à readback-labels. Une personne doit le relire avant qu’il cesse d’être un brouillon.",
+  },
+  learn: {
+    title: "Avant de signer",
+    sections: [
+      { title: "Ce qu’est une transaction", text: ["Une transaction est une instruction pour un livre de comptes partagé, gardé par beaucoup d’ordinateurs. Sur le réseau Stellar, elle peut envoyer de l’argent, échanger une monnaie contre une autre, ou demander une action à un programme.", "Quand le réseau l’accepte, personne ne peut revenir en arrière. Ni une banque ni un service d’aide ne peut l’annuler."] },
+      { title: "Ce que signer veut dire", text: ["Votre portefeuille garde une clé secrète. Signer utilise cette clé pour dire « je suis d’accord ». La clé n’a jamais besoin de quitter votre portefeuille.", "Un site web peut demander à votre portefeuille de signer n’importe quoi. Le bouton peut dire « Recevez votre prix » alors que la transaction dit « Envoyer tout mon argent ». Lisez la transaction, pas le bouton."] },
+      { title: "Ce que fait Readback", text: ["Les pilotes répètent une instruction à la tour de contrôle avant de la suivre. En anglais, cela s’appelle un readback, et cela révèle les erreurs à temps. Cette page fait la même chose avec une transaction.", "Elle lit le contenu et le compare à un fichier d’étiquettes : une liste de mots simples que quelqu’un a écrite pour un contrat. Si les deux ne correspondent pas, Readback n’affiche aucune explication."] },
+      { title: "Ce qu’il ne peut pas faire", text: ["Readback ne peut pas dire si une personne ou un contrat est honnête. Une phrase claire n’est pas une recommandation.", "Si une étape n’est pas expliquée, vous ne savez pas ce qu’elle fait. Il est normal de s’arrêter là et de demander à quelqu’un."] },
+      { title: "Trois habitudes utiles", text: ["Ne donnez jamais votre clé secrète ou vos mots de récupération à une personne ou à un site web. Même à un site qui propose de vous aider.", "Comparez le montant et le destinataire avec ce que vous vouliez faire.", "Si quelqu’un vous presse, arrêtez."] },
+    ],
+    cta: "Vérifier une transaction",
+  },
+};
+
+export const MESSAGES: Record<Locale, Messages> = { en, es, fr };

@@ -1,0 +1,56 @@
+import { type InvocationView, type Line, type PhrasePack, sentenceParts } from "stellar-readback";
+import { sameCode, tokenForAsset } from "./labels.ts";
+import type { Messages } from "./messages.ts";
+
+const ADDRESS = /\b[GCM][A-Z2-7]{55}(?:[A-Z2-7]{13})?\b/g;
+const ISSUED = /^(\S+) ([A-Za-z0-9]{1,12}):(G[A-Z2-7]{55})$/;
+
+/** Only for the sentence. The full address is always in the details below it. */
+export const shorten = (text: string): string => text.replace(ADDRESS, (id) => `${id.slice(0, 5)}…${id.slice(-5)}`);
+
+/** An amount of a Stellar asset: "25 USDC:G…". An unverified name can imitate this form, so it never counts. */
+export function issuedAmount(line: Line): { amount: string; code: string; issuer: string; domain?: string } | null {
+  const match = line.unverified || line.unscaled ? null : ISSUED.exec(line.value);
+  if (!match) return null;
+  const [, amount = "", code = "", issuer = ""] = match;
+  const domain = tokenForAsset(`${code}:${issuer}`)?.home_domain;
+  return { amount, code, issuer, ...(domain === undefined ? {} : { domain }) };
+}
+
+const own = <T>(table: Record<string, T>, key: string): T | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
+
+export const labelText = (label: string, pack: PhrasePack): string => own(pack.labels, label) ?? label;
+
+/** The value in the language of the reader. Values that came from the call are never translated. */
+export function valueText(line: Line, pack: PhrasePack): string {
+  if (line.unverified) return line.value;
+  if (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(line.value)) {
+    return new Intl.DateTimeFormat(pack.locale, { dateStyle: "long", timeStyle: "long", timeZone: "UTC" }).format(new Date(line.value));
+  }
+  return own(pack.labels, line.value) ?? line.value;
+}
+
+export function sentence(view: InvocationView, pack: PhrasePack): string {
+  return sentenceParts(view, pack).map((part) => {
+    if (typeof part === "string") return part;
+    const issued = issuedAmount(part);
+    return issued ? `${issued.amount} ${issued.code}` : shorten(valueText(part, pack));
+  }).join("");
+}
+
+/** What a reader must know because the labels do not say it. */
+export function gaps(view: InvocationView, t: Messages, pack: PhrasePack): string[] {
+  if (!view.described) return [t.result.unexplained, ...(view.reason === "contract_unresolved" ? [t.result.checkNetwork] : [])];
+  const found: string[] = [];
+  if (view.unshownItems !== undefined) found.push(t.result.unshown(view.unshownItems));
+  for (const line of view.fields) {
+    const issued = issuedAmount(line);
+    const known = issued && issued.domain === undefined ? sameCode(issued.code) : undefined;
+    if (issued && known?.home_domain) found.push(t.result.otherIssuer(issued.code, known.home_domain));
+  }
+  const unverified = view.fields.filter((line) => line.unverified).map((line) => valueText(line, pack));
+  if (unverified.length > 0) found.push(t.result.unverified([...new Set(unverified)].join(", ")));
+  if (view.fields.some((line) => line.unscaled)) found.push(t.result.unscaled);
+  if (view.omitted > 0) found.push(t.result.omitted(view.omitted));
+  return [...new Set(found)];
+}

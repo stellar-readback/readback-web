@@ -1,0 +1,126 @@
+import type { AuthEntryView, AuthNodeView, InvocationView, Line } from "stellar-readback";
+import type { Review } from "@/lib/labels";
+import { gaps, issuedAmount, labelText, sentence, valueText } from "@/lib/present";
+import { useSettings } from "@/lib/settings";
+
+const isLong = (value: string): boolean => /\S{24}/.test(value) || /^[{["]/.test(value);
+
+function Value({ line }: { line: Line }) {
+  const { t, pack } = useSettings();
+  const issued = issuedAmount(line);
+  if (issued) {
+    return (
+      <>
+        {issued.amount} {issued.code}
+        <span className="aside">
+          {issued.domain ? t.result.issuer(issued.domain) : t.result.issuedBy} <code>{issued.issuer}</code>
+        </span>
+      </>
+    );
+  }
+  return isLong(line.value) ? <code>{line.value}</code> : <>{valueText(line, pack)}</>;
+}
+
+export function Lines({ lines, translate = false }: { lines: Line[]; translate?: boolean }) {
+  const { pack } = useSettings();
+  return (
+    <dl className="lines">
+      {lines.map((line, index) => (
+        <div key={index} className={isLong(line.value) ? "wide" : undefined}>
+          <dt>{translate ? labelText(line.label, pack) : line.label}</dt>
+          <dd>{translate ? <Value line={line} /> : <code>{line.value}</code>}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Raw({ view, open = false }: { view: Pick<InvocationView, "raw"> & Partial<InvocationView>; open?: boolean }) {
+  const { t } = useSettings();
+  const head: Line[] = [
+    ...(view.contract === undefined ? [] : [{ label: t.result.contract, value: view.contract }]),
+    ...(view.assetLabel === undefined ? [] : [{ label: t.result.asset, value: view.assetLabel }]),
+    ...(view.functionName === undefined ? [] : [{ label: t.result.function, value: view.functionName }]),
+  ];
+  return (
+    <details className="raw" open={open}>
+      <summary>{t.result.raw}</summary>
+      <p>{t.result.rawLead}</p>
+      <Lines lines={[...head, ...view.raw]} />
+      {view.raw.length === 0 && <p>{t.result.noArguments}</p>}
+    </details>
+  );
+}
+
+function Labels({ review }: { review: Review }) {
+  const { t } = useSettings();
+  return (
+    <p className="origin">
+      {t.result.labels(review.name)} {review.status === "draft" && t.result.draft}{" "}
+      {review.source.url && <a href={review.source.url} rel="noreferrer" target="_blank">{t.result.source}</a>}
+    </p>
+  );
+}
+
+export function Strip({ view, step, review }: { view: InvocationView; step?: string; review?: Review }) {
+  const { t, pack } = useSettings();
+  const unknown = gaps(view, t, pack);
+  return (
+    <article className="strip" data-described={view.described}>
+      <div className="holder">
+        <strong>{view.described ? t.result.explained : t.result.notExplained}</strong>
+        {step && <span>{step}</span>}
+      </div>
+      <div className="paper">
+        <p className="sentence" data-testid="sentence">{sentence(view, pack)}</p>
+        {view.described && <Lines lines={view.fields} translate />}
+        <section className="gaps">
+          <h3>{t.result.unknownTitle}</h3>
+          {unknown.length === 0 ? <p>{t.result.allKnown}</p> : <ul>{unknown.map((text) => <li key={text}>{text}</li>)}</ul>}
+          {view.described && review && <Labels review={review} />}
+        </section>
+      </div>
+    </article>
+  );
+}
+
+function Node({ node }: { node: AuthNodeView }) {
+  const { t, pack } = useSettings();
+  const { invocation } = node;
+  const isCall = !("kind" in invocation);
+  const unknown = isCall ? gaps(invocation, t, pack) : [];
+  return (
+    <li>
+      <div className="node" data-described={isCall && invocation.described}>
+        <p className="node-sentence">{isCall ? sentence(invocation, pack) : t.result.creation}</p>
+        {isCall && invocation.described && <Lines lines={invocation.fields} translate />}
+        {unknown.map((text) => <p key={text}>{text}</p>)}
+        <Raw view={invocation} />
+      </div>
+      {node.children.length > 0 && (
+        <>
+          <p className="below">{t.result.below}</p>
+          <ul>{node.children.map((child, index) => <Node key={index} node={child} />)}</ul>
+        </>
+      )}
+    </li>
+  );
+}
+
+export function Permissions({ entries }: { entries: AuthEntryView[] }) {
+  const { t } = useSettings();
+  return (
+    <section className="permissions">
+      <h3>{t.result.permissions}</h3>
+      {entries.length === 0 ? <p>{t.result.noPermissions}</p> : <p>{t.result.permissionsLead}</p>}
+      {entries.map((entry, index) => (
+        <div key={index} className="entry">
+          <p>{t.result.by} {entry.authorizer ? <code>{entry.authorizer}</code> : t.result.unnamed}</p>
+          {entry.expirationLedger !== null && <p>{t.result.expires(entry.expirationLedger)}</p>}
+          {entry.addressNotSigned && <p>{t.result.oldType}</p>}
+          <ul className="tree"><Node node={entry.root} /></ul>
+        </div>
+      ))}
+    </section>
+  );
+}

@@ -1,0 +1,115 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { type Example, EXAMPLES } from "@/lib/examples";
+import { classifyInput } from "@/lib/input";
+import { type Outcome, readExample, readText } from "@/lib/reader";
+import { useSettings } from "@/lib/settings";
+import { Result } from "./Result";
+
+const FIRST = EXAMPLES[0];
+
+export function Checker() {
+  const { t, network } = useSettings();
+  const [text, setText] = useState("");
+  const [example, setExample] = useState<Example | null>(FIRST ?? null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [fromUser, setFromUser] = useState(false);
+  const turn = useRef(0); // a slow answer must not replace a newer one
+  const heading = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  const start = async (work: Promise<Outcome>): Promise<void> => {
+    const mine = ++turn.current;
+    const result = await work;
+    if (mine !== turn.current) return;
+    setOutcome(result);
+    setBusy(false);
+  };
+
+  // The page opens with an example, so that a visitor sees a result before they have a transaction.
+  useEffect(() => {
+    if (FIRST) void start(readExample(FIRST));
+  }, []);
+
+  useEffect(() => {
+    if (!fromUser || busy || !outcome) return;
+    if (outcome.ok) heading.current?.focus();
+    else field.current?.focus();
+  }, [outcome, busy, fromUser]);
+
+  const reset = (): void => {
+    turn.current++;
+    setOutcome(null);
+    setExample(null);
+    setBusy(false);
+  };
+
+  const edit = (value: string): void => {
+    if (classifyInput(value).kind === "secret") {
+      setText("");
+      reset();
+      setFromUser(true);
+      setOutcome({ ok: false, problem: "secret" });
+      return;
+    }
+    setText(value);
+    reset(); // an old result must not stay beside new text
+  };
+
+  const submit = (): void => {
+    reset();
+    setFromUser(true);
+    setBusy(true);
+    void start(readText(text, network));
+  };
+
+  const show = (chosen: Example): void => {
+    reset();
+    setText("");
+    setExample(chosen);
+    setFromUser(true);
+    void start(readExample(chosen));
+  };
+
+  const problem = outcome && !outcome.ok ? outcome.problem : null;
+  return (
+    <>
+      <section className="desk">
+        <h1>{t.check.title}</h1>
+        <p className="lead">{t.check.lead}</p>
+        <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
+          <label htmlFor="input">{t.check.field}</label>
+          <textarea
+            id="input" ref={field} value={text} rows={4} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
+            aria-describedby={problem ? "problem hint" : "hint"} aria-invalid={problem !== null}
+            onChange={(event) => edit(event.target.value)}
+          />
+          <p id="hint" className="hint">{t.check.hint}</p>
+          <div role="alert">{problem && <p id="problem" className="problem">{t.problems[problem]}</p>}</div>
+          <div className="actions">
+            <button type="submit" className="primary" disabled={busy}>{busy ? t.check.working : t.check.button}</button>
+            {text !== "" && <button type="button" onClick={() => { edit(""); field.current?.focus(); }}>{t.check.clear}</button>}
+          </div>
+        </form>
+        <div className="examples">
+          <p id="examples">{t.check.examples}</p>
+          <ul aria-labelledby="examples">
+            {EXAMPLES.map((item) => (
+              <li key={item.id}><button type="button" aria-pressed={example?.id === item.id} onClick={() => show(item)}>{t.check.example[item.id]}</button></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <p className="visually-hidden" role="status">{busy ? t.check.working : ""}</p>
+      {outcome?.ok && (
+        <section className="reading" aria-labelledby="reading">
+          <h2 id="reading" ref={heading} tabIndex={-1}>{t.result.title}</h2>
+          {example && <p className="notice">{t.check.exampleNote}</p>}
+          <Result reading={outcome.reading} />
+        </section>
+      )}
+      <p className="privacy">{t.check.privacy}</p>
+    </>
+  );
+}

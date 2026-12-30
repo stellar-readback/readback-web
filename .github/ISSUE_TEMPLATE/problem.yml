@@ -1,0 +1,23 @@
+name: Something is wrong
+description: Tell us about an error or an incorrect explanation
+body:
+  - type: markdown
+    attributes:
+      value: Never paste a secret key or recovery words. For a security problem, use the Security tab.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: How can we see it too?
+      description: The steps, a contract ID or a transaction hash. These are public on the network.

@@ -1,0 +1,61 @@
+import type { OperationView } from "stellar-readback";
+import type { Reading } from "@/lib/reader";
+import { useSettings } from "@/lib/settings";
+import { Permissions, Raw, Strip } from "./Call";
+
+/** Operations that can give away an account. */
+const DANGER = new Set(["accountMerge", "setOptions"]);
+
+function OtherOperation({ operation, step }: { operation: OperationView; step?: string }) {
+  const { t } = useSettings();
+  const { type } = operation;
+  const name = type === "invokeHostFunction" ? t.result.upload
+    : Object.hasOwn(t.result.operation, type) ? t.result.operation[type] : `${t.result.otherOperation} ${type}`;
+  return (
+    <article className="strip" data-described="false">
+      <div className="holder"><strong>{t.result.notExplained}</strong>{step && <span>{step}</span>}</div>
+      <div className="paper">
+        <p className="sentence" data-testid="sentence">{name}</p>
+        <section className="gaps">
+          <h3>{t.result.unknownTitle}</h3>
+          <p>{DANGER.has(type) ? t.result.danger : t.result.unexplained}</p>
+        </section>
+      </div>
+    </article>
+  );
+}
+
+export function Result({ reading }: { reading: Reading }) {
+  const { t } = useSettings();
+  const { transaction, entry, past, sources } = reading;
+  return (
+    <div className="result">
+      {past && <p className={past.successful ? "notice" : "notice failed"}>{past.successful ? t.result.done(past.ledger) : t.result.failed(past.ledger)}</p>}
+      {transaction && (
+        <>
+          <p className="account">{t.result.from} <code>{transaction.source}</code></p>
+          {transaction.feeSource !== undefined && <p className="account">{t.result.feeFrom} <code>{transaction.feeSource}</code></p>}
+          <ol className="steps">
+            {transaction.operations.map((operation) => {
+              const step = transaction.operations.length > 1 ? t.result.step(operation.index + 1, transaction.operations.length) : undefined;
+              const { invocation } = operation;
+              return (
+                <li key={operation.index}>
+                  {invocation
+                    ? <Strip view={invocation} step={step} review={sources.get(invocation.contract)} />
+                    : <OtherOperation operation={operation} step={step} />}
+                  {operation.source !== null && <p className="account">{t.result.from} <code>{operation.source}</code></p>}
+                  {(invocation || operation.auth.length > 0) && <Permissions entries={operation.auth} />}
+                  {invocation
+                    ? <Raw view={invocation} open={!invocation.described} />
+                    : <Raw view={{ raw: operation.raw ?? [] }} open />}
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
+      {entry && <Permissions entries={[entry]} />}
+    </div>
+  );
+}
