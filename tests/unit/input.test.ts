@@ -5,6 +5,7 @@ import {
   addr, ALICE, APP, BOB, envelope, i128, invocationJson, invokeOp, type Json, legacyPreimage, paymentOp, preimageWithAddress, TOKEN,
 } from "../../../readback-core/tests/helpers/build.ts";
 import { pastedTexts } from "../../../readback-core/tests/helpers/public-cases.ts";
+import { secretCases } from "../../../readback-core/tests/helpers/secret-cases.ts";
 import { classifyInput } from "../../lib/input.ts";
 import { MESSAGES } from "../../lib/messages.ts";
 import { readText } from "../../lib/reader.ts";
@@ -13,6 +14,11 @@ const kind = (text: string): string => classifyInput(text).kind;
 // The public test phrase of BIP-39 (entropy 7f7f…), and 24 words of its word list
 const WORDS_12 = "legal winner thank year wave sausage worth useful legal winner thank yellow";
 const WORDS_24 = `${WORDS_12.replace("yellow", "year")} wave sausage worth useful legal winner thank year wave sausage worth title`;
+
+// readback-cli tests its copy of the rules with the same list (CLI-25).
+it.each(secretCases())("the same answer as the command line tool: $name", ({ text, secret }) => {
+  expect(kind(text) === "secret").toBe(secret);
+});
 
 describe("a secret key is refused", () => {
   const secret = Keypair.random().secret();

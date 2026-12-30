@@ -1,4 +1,6 @@
+import { useContext } from "react";
 import type { AuthEntryView, AuthNodeView, DelegateView, InvocationView, Line } from "stellar-readback";
+import { findFacts, ReadTime } from "@/lib/facts";
 import { type LabelSource, labelSource } from "@/lib/label-source";
 import type { Review } from "@/lib/labels";
 import { gaps, issuedAmount, labelText, sentence, valueText } from "@/lib/present";
@@ -22,6 +24,12 @@ function Value({ line }: { line: Line }) {
   return isLong(line.value) ? <code>{line.value}</code> : <>{valueText(line, pack)}</>;
 }
 
+function Facts({ line }: { line: Line }) {
+  const { t } = useSettings();
+  const now = useContext(ReadTime);
+  return <>{findFacts(line, now).map((fact) => <span key={fact} className="aside">{t.result.facts[fact]}</span>)}</>;
+}
+
 export function Lines({ lines, translate = false }: { lines: Line[]; translate?: boolean }) {
   const { pack } = useSettings();
   return (
@@ -29,7 +37,7 @@ export function Lines({ lines, translate = false }: { lines: Line[]; translate?:
       {lines.map((line, index) => (
         <div key={index} className={isLong(line.value) ? "wide" : undefined}>
           <dt>{translate ? labelText(line.label, pack) : line.label}</dt>
-          <dd>{translate ? <Value line={line} /> : <code>{line.value}</code>}</dd>
+          <dd>{translate ? <><Value line={line} /><Facts line={line} /></> : <code>{line.value}</code>}</dd>
         </div>
       ))}
     </dl>

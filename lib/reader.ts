@@ -15,6 +15,8 @@ export interface Reading {
   entry?: AuthEntryView;
   /** Set for a transaction that already ran. */
   past?: { successful: boolean; ledger: number };
+  /** When the page read the text, in milliseconds since 1970. Not set for an example or a transaction that already ran. */
+  readAt?: number;
   /** Set when contract resolution hit a network error; raw values are still shown. */
   networkError?: boolean;
   /** The network that the page used for this result. */
@@ -75,7 +77,8 @@ export async function readText(text: string, networkId: NetworkId, sendHash = fa
   const value = compact(text);
   try {
     if (kind !== "hash") {
-      return { ok: true, reading: await decode(value, kind, networkId, network.networkPassphrase, createRpcResolver(network)) };
+      const reading = await decode(value, kind, networkId, network.networkPassphrase, createRpcResolver(network));
+      return { ok: true, reading: { ...reading, readAt: Date.now() } };
     }
     const found = await findTransaction(network, value);
     if (found.status === "not_found") return { ok: false, problem: "not_found" };

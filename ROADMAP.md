@@ -186,6 +186,7 @@ People check the labels and the words, and the tests cover more cases.
   - Owner: agent, after a person agrees. Size: medium. Depends on: nothing.
   - Done when: Tests cover a minimum of 0, the largest allowance, a time in the past and an end ledger, in three languages.
   - Scaffold: `lib/facts.ts`, `tests/unit/facts.test.ts`
+  - Complete: 0, the largest number, and a time in the past. Remains: an end ledger. It needs the current ledger from the RPC server, and a decision about how to find an end ledger, because its field has no format.
 
 ## M4: Release
 
@@ -240,3 +241,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-30 | WEB-7, WEB-8, WEB-20, WEB-28, WEB-29 | Done. Showed draft status and label source in permission trees (WEB-7), used `labelSource` in the label editor dropdown (WEB-29), added `NetworkNote` and cleared results on network change (WEB-8), refused overly long inputs before secret scanning (WEB-20), and replaced "SPEC section" test comments (WEB-28) |
 | 2026-12-30 | WEB-2..6, WEB-9 | Done. Kept raw call visible alongside network error alert on RPC failure (WEB-2), showed token/label source failure messages in 3 languages (WEB-3), counted hidden members and excluded out-of-bounds list fields from omitted counts (WEB-4), added different-payer caution via `lib/payer.ts` (WEB-5), kept unverified token marks and unknown Stellar issuers in sentences (WEB-6), and displayed the asset in both sentence and visible fields for `Add trustline` (WEB-9) |
 | 2026-12-30 | WEB-10..13 | Done. Added `components/Conditions.tsx` showing fee, fee-bump payer/inner fee, memo, time/ledger/sequence limits and extra signers in 3 languages (WEB-10), added `components/ClassicOperation.tsx` for explained classic operations with account-control/merge cautions and collapsible raw details (WEB-11), rendered recursive permission delegates in `components/Call.tsx` (WEB-12), and verified synced `LABELS-2` intent sentences distinguish lending pool actions (WEB-13) |
+| 2026-12-30 | WEB-23 | Facts beside a value: 0, the largest number, and a time in the past. The end ledger remains. The secret tests also use the shared list of CLI-25 |

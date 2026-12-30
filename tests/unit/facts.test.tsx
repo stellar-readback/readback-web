@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+// WEB-23: facts about extreme values, beside the value
+import { cleanup, render } from "@testing-library/react";
+import { type InvocationView, type Line, readTransaction } from "stellar-readback";
+import { afterEach, describe, expect, it } from "vitest";
+import { ALICE, BOB, envelope, i128, invokeOp, addr, XLM_SAC } from "../../../readback-core/tests/helpers/build.ts";
+import { Lines } from "../../components/Call.tsx";
+import { Result } from "../../components/Result.tsx";
+import { exampleResolver, EXAMPLES } from "../../lib/examples.ts";
+import { findFacts, ReadTime } from "../../lib/facts.ts";
+import { type Locale, MESSAGES } from "../../lib/messages.ts";
+import { readExample } from "../../lib/reader.ts";
+import { change } from "../../lib/settings.ts";
+import { NETWORKS } from "../../lib/networks.ts";
+
+afterEach(() => { cleanup(); change({ locale: "en" }); });
+const NOW = Date.parse("2026-06-01T00:00:00Z");
+const PAST = "2026-05-31T23:59:59Z";
+
+describe("which facts", () => {
+  it.each<[string, Line, number | null, string[]]>([
+    ["0", { label: "Min. received", value: "0 X", extreme: "zero" }, NOW, ["zero"]],
+    ["the largest number", { label: "Allowance", value: "9 X", extreme: "largest" }, NOW, ["no_practical_limit"]],
+    ["a time in the past", { label: "Deadline", value: PAST }, NOW, ["in_the_past"]],
+    ["a time in the future", { label: "Deadline", value: "2026-06-01T00:00:01Z" }, NOW, []],
+    ["a time in the past, when the transaction already ran", { label: "Deadline", value: PAST }, null, []],
+    ["a normal value", { label: "Amount", value: "5 X" }, NOW, []],
+    ["a token name in the form of a time", { label: "Amount", value: PAST, unverified: true }, NOW, []],
+  ])("%s", (_name, line, now, expected) => {
+    expect(findFacts(line, now)).toEqual(expected);
+  });
+});
+
+describe("on the page", () => {
+  it.each<Locale>(["en", "es", "fr"])("each fact is beside its value: %s", (locale) => {
+    change({ locale });
+    render(
+      <ReadTime value={NOW}>
+        <Lines translate lines={[{ label: "A", value: "0 X", extreme: "zero" }, { label: "B", value: "9 X", extreme: "largest" }, { label: "C", value: PAST }]} />
+      </ReadTime>,
+    );
+    const { facts } = MESSAGES[locale].result;
+    const rows = [...document.querySelectorAll("dd")].map((row) => row.textContent);
+    expect(rows[0]).toContain(facts.zero);
+    expect(rows[1]).toContain(facts.no_practical_limit);
+    expect(rows[2]).toContain(facts.in_the_past);
+  });
+
+  it("a payment of 0 through a contract, and a time limit that is over", async () => {
+    const xdr = envelope([invokeOp({ contract: XLM_SAC, fn: "transfer", args: [addr(ALICE), addr(BOB), i128(0)] })]);
+    const transaction = await readTransaction(xdr, {
+      networkPassphrase: NETWORKS.mainnet.networkPassphrase, resolver: exampleResolver, descriptors: { find: async () => null },
+    });
+    transaction.conditions.time.notAfter = String(NOW / 1000 - 1);
+    const reading = { transaction, sources: new Map() };
+    render(<Result reading={{ ...reading, readAt: NOW }} />);
+    const { facts } = MESSAGES.en.result;
+    const described = (transaction.operations[0]?.invocation as InvocationView).described;
+    expect(described).toBe(true);
+    expect(document.body.textContent).toContain(facts.zero);
+    expect(document.body.textContent).toContain(facts.in_the_past);
+    cleanup();
+    render(<Result reading={reading} />); // already ran
+    expect(document.body.textContent).not.toContain(facts.in_the_past);
+  });
+
+  it("the examples have no time in the past", async () => {
+    for (const example of EXAMPLES) {
+      const outcome = await readExample(example);
+      if (outcome.ok) render(<Result reading={outcome.reading} />);
+    }
+    expect(document.body.textContent).not.toContain(MESSAGES.en.result.facts.in_the_past);
+  });
+});

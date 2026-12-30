@@ -1,4 +1,6 @@
+import { useContext } from "react";
 import type { MemoView, SignerKeyView, TransactionConditions } from "stellar-readback";
+import { ReadTime } from "@/lib/facts";
 import type { Locale, Messages } from "@/lib/messages";
 import { useSettings } from "@/lib/settings";
 
@@ -77,6 +79,8 @@ function SignerItem({ signer, c }: { signer: SignerKeyView; c: Messages["result"
 
 export function Conditions({ conditions }: { conditions: TransactionConditions }) {
   const { t, locale } = useSettings();
+  const now = useContext(ReadTime);
+  const isOver = now !== null && conditions.time.notAfter !== null && BigInt(conditions.time.notAfter) * 1000n < BigInt(now);
   const c = t.result.conditions;
   const { fee, memo, extraSigners } = conditions;
   const memoEntry = memoRow(memo, c);
@@ -109,7 +113,7 @@ export function Conditions({ conditions }: { conditions: TransactionConditions }
         </div>
         <div>
           <dt>{c.time}</dt>
-          <dd>{timeValue(conditions, c, locale)}</dd>
+          <dd>{timeValue(conditions, c, locale)}{isOver && <span className="aside">{t.result.facts.in_the_past}</span>}</dd>
         </div>
         {ledgers !== null && (
           <div>

@@ -26,6 +26,7 @@ export interface Messages {
     unknownTitle: string; allKnown: string;
     omitted: (n: number) => string; unshown: (n: number) => string; unshownMembers: (n: number) => string;
     unverified: (names: string) => string; unscaled: string; tokenFailed: string;
+    facts: Record<"zero" | "no_practical_limit" | "in_the_past", string>;
     differentPayer: (payer: string) => string;
     otherIssuer: (code: string, domain: string) => string; issuer: (domain: string) => string; issuedBy: string;
     unexplained: string; checkNetwork: string; danger: string; operation: Record<string, string>; otherOperation: string; upload: string;
@@ -122,6 +123,11 @@ const en: Messages = {
     unshownMembers: (n) => (n === 1 ? "One member of a structured value has no label. Read it in the full call before you sign." : `${n} members of structured values have no label. Read them in the full call before you sign.`),
     unverified: (names) => `The token contract itself gives the name and scale in “${names}”. Any contract can use any name.`,
     unscaled: "The scale of a token is not known, so an amount is shown as a raw number.",
+    facts: {
+      zero: "This number is 0.",
+      no_practical_limit: "This is the largest possible number, so there is no practical limit.",
+      in_the_past: "This time is in the past, by the clock of your computer.",
+    },
     tokenFailed: "The scale of a token could not be read from the network, so an amount is shown as a raw number.",
     differentPayer: (payer) => `This call uses approval from ${payer}, not the account that starts this step.`,
     otherIssuer: (code, domain) => `This ${code} does not come from ${domain}. Another account made a token with the same name.`,
@@ -301,6 +307,11 @@ const es: Messages = {
     unshownMembers: (n) => (n === 1 ? "Un miembro de un valor compuesto no tiene etiqueta. Léelo en la llamada completa antes de firmar." : `${n} miembros de valores compuestos no tienen etiqueta. Léelos en la llamada completa antes de firmar.`),
     unverified: (names) => `El propio contrato del token da el nombre y la escala en “${names}”. Cualquier contrato puede usar cualquier nombre.`,
     unscaled: "No se conoce la escala de un token, así que una cantidad se muestra como número sin escala.",
+    facts: {
+      zero: "Este número es 0.",
+      no_practical_limit: "Es el número más grande posible, así que no hay un límite práctico.",
+      in_the_past: "Esta fecha ya pasó, según el reloj de tu ordenador.",
+    },
     tokenFailed: "No se pudo leer la escala de un token desde la red, así que una cantidad se muestra como número sin escala.",
     differentPayer: (payer) => `Esta llamada usa la aprobación de ${payer}, no la cuenta que inicia este paso.`,
     otherIssuer: (code, domain) => `Este ${code} no viene de ${domain}. Otra cuenta creó un token con el mismo nombre.`,
@@ -480,6 +491,11 @@ const fr: Messages = {
     unshownMembers: (n) => (n === 1 ? "Un membre d’une valeur composée n’a pas d’étiquette. Lisez-le dans l’appel complet avant de signer." : `${n} membres de valeurs composées n’ont pas d’étiquette. Lisez-les dans l’appel complet avant de signer.`),
     unverified: (names) => `Le contrat du jeton donne lui-même le nom et l’échelle dans « ${names} ». Un contrat peut utiliser n’importe quel nom.`,
     unscaled: "L’échelle d’un jeton n’est pas connue, donc un montant est affiché comme nombre brut.",
+    facts: {
+      zero: "Ce nombre est 0.",
+      no_practical_limit: "C’est le plus grand nombre possible, donc il n’y a pas de limite pratique.",
+      in_the_past: "Cette date est passée, selon l’horloge de votre ordinateur.",
+    },
     tokenFailed: "L’échelle d’un jeton n’a pas pu être lue depuis le réseau, donc un montant est affiché comme nombre brut.",
     differentPayer: (payer) => `Cet appel utilise l’accord de ${payer}, pas le compte qui lance cette étape.`,
     otherIssuer: (code, domain) => `Ce ${code} ne vient pas de ${domain}. Un autre compte a créé un jeton avec le même nom.`,

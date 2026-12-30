@@ -1,4 +1,5 @@
 import type { OperationView } from "stellar-readback";
+import { ReadTime } from "@/lib/facts";
 import type { Reading } from "@/lib/reader";
 import { useSettings } from "@/lib/settings";
 import { Permissions, Raw, Strip } from "./Call";
@@ -32,6 +33,7 @@ export function Result({ reading }: { reading: Reading }) {
   const { t } = useSettings();
   const { transaction, entry, past, networkError, network, sources } = reading;
   return (
+    <ReadTime value={reading.readAt ?? null}>
     <div className="result">
       {network && <NetworkNote network={network} />}
       {networkError && <p className="problem" role="alert">{t.problems.network}</p>}
@@ -65,5 +67,6 @@ export function Result({ reading }: { reading: Reading }) {
       )}
       {entry && <Permissions entries={[entry]} sources={sources} />}
     </div>
+    </ReadTime>
   );
 }
