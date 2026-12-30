@@ -1,9 +1,10 @@
 // PRD R12, R29, R30, R31, S3, S6, S7, S8: the first page
 import type { Page } from "@playwright/test";
 import { Keypair } from "@stellar/stellar-sdk";
+import { assetContractId } from "stellar-readback";
 import {
   addr, authEntry, contract, credentials, envelope as envelopeFrom, feeBump, i128, invocationJson, invokeOp, type Json, legacyPreimage,
-  paymentOp, preimageWithAddress, struct, TESTNET, TOKEN, USDC_ISSUER, USDC_SAC,
+  paymentOp, preimageWithAddress, PUBLIC, struct, TESTNET, TOKEN, USDC_ISSUER, USDC_SAC,
 } from "../../../readback-core/tests/helpers/build.ts";
 import { type Locale, MESSAGES } from "../../lib/messages.ts";
 import { ALICE, asset, BOB, CAROL, deploy, expect, keyBytes, labelFile, type Net, open, phrase, read, test } from "../helpers/page.ts";
@@ -12,6 +13,7 @@ const t = MESSAGES.en;
 const envelope = (operations: Json[]): string => envelopeFrom(operations, ALICE);
 const HASH = "ab".repeat(32);
 const short = (id: string): string => `${id.slice(0, 5)}…${id.slice(-5)}`;
+const short4 = (id: string): string => `${id.slice(0, 4)}…${id.slice(-4)}`;
 const send = (token: string, from = ALICE) => ({ contract: token, fn: "transfer", args: [addr(from), addr(BOB), i128(250_000_000)] as Json[] });
 const sentence = (amount: string, to = BOB): string => phrase("en", "Send tokens", { Amount: amount, Recipient: short(to) });
 
@@ -67,7 +69,7 @@ test.describe("a pasted transaction", () => {
     await open(page);
     const text = envelope([invokeOp(send(TOKEN), [authEntry(credentials.v2(CAROL), invocationJson(send(TOKEN, CAROL)))])]);
     await read(page, text);
-    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 POOL"));
+    await expect(page.getByTestId("sentence")).toHaveText(sentence(`25 POOL (unverified, ${short4(TOKEN)})`));
     expect(net.sent.length).toBeGreaterThan(0);
     const bytes = Buffer.from(text, "base64");
     const accounts = [ALICE, BOB, CAROL].map(keyBytes);
@@ -93,7 +95,7 @@ test.describe("a pasted transaction", () => {
   test("an amount with an unverified name is marked near the sentence", async ({ page }) => {
     await open(page);
     await read(page, envelope([invokeOp(send(TOKEN))]));
-    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 POOL"));
+    await expect(page.getByTestId("sentence")).toHaveText(sentence(`25 POOL (unverified, ${short4(TOKEN)})`));
     const strip = page.locator(".strip");
     await expect(strip.getByText(t.result.unverified("25 POOL"))).toBeVisible();
     await expect(strip.locator("details")).toHaveCount(0); // the mark is not in the full call
@@ -186,12 +188,17 @@ test.describe("a pasted transaction", () => {
     await expect(page.getByRole("alert").filter({ hasText: t.problems.wrong_network })).toBeVisible();
   });
 
-  test("a network error is not an explanation", async ({ page, net }) => {
+  test("a network error shows the raw call alongside the error and is not an explanation (WEB-2)", async ({ page, net }) => {
     net.down = true;
     await open(page);
     await read(page, envelope([invokeOp(send(USDC_SAC))]));
     await expect(page.getByRole("alert").filter({ hasText: t.problems.network })).toBeVisible();
-    await expect(page.getByTestId("sentence")).toHaveCount(0);
+    const main = page.getByRole("region", { name: t.result.title });
+    await expect(main.getByText(t.result.notExplained, { exact: true })).toBeVisible();
+    await expect(main.getByText(t.result.explained, { exact: true })).toHaveCount(0);
+    for (const part of [USDC_SAC, "transfer", ALICE, BOB, "250000000"]) {
+      await expect(main.getByText(part).first()).toBeVisible();
+    }
   });
 
   test("new text removes the old result", async ({ page }) => {
@@ -416,5 +423,43 @@ test.describe("label status and source in the permission list (WEB-7)", () => {
     await expect(permissions.getByText(t.result.draft)).toBeVisible();
     await expect(permissions).not.toContainText("Soroswap");
     await expect(permissions.getByRole("link")).toHaveCount(0);
+  });
+});
+
+test.describe("token marks in the sentence (WEB-6)", () => {
+  test("unverified token, known Stellar asset, and unknown Stellar asset", async ({ page, net }) => {
+    const customAsset = `MYTKN:${BOB}`;
+    const customSac = assetContractId(customAsset, PUBLIC);
+    if (!customSac) throw new Error("bad custom asset");
+    asset(net.ledger, customSac, customAsset);
+
+    await open(page);
+
+    // 1. Unverified token shows inline mark and short contract ID in the sentence.
+    await read(page, envelope([invokeOp(send(TOKEN))]));
+    await expect(page.getByTestId("sentence")).toContainText(`25 POOL (unverified, ${short4(TOKEN)})`);
+
+    // 2. Known Stellar asset (USDC in tokens.json) keeps clean symbol in the sentence.
+    await read(page, envelope([invokeOp(send(USDC_SAC))]));
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 USDC"));
+
+    // 3. Unknown Stellar asset (not in tokens.json) shows its short issuer in the sentence.
+    await read(page, envelope([invokeOp(send(customSac))]));
+    await expect(page.getByTestId("sentence")).toContainText("25 MYTKN");
+    await expect(page.getByTestId("sentence")).toContainText(short(BOB));
+  });
+});
+
+test.describe("Add trustline shows the asset with the raw call closed (WEB-9)", () => {
+  test("trust displays code and issuer in both sentence and fields while raw call stays closed", async ({ page }) => {
+    await open(page);
+    await read(page, envelope([invokeOp({ contract: USDC_SAC, fn: "trust", args: [addr(ALICE)] })]));
+    const raw = page.locator("li > details.raw");
+    await expect(raw).not.toHaveAttribute("open", "");
+    await expect(page.getByTestId("sentence")).toContainText("USDC");
+    await expect(page.getByTestId("sentence")).toContainText(short(USDC_ISSUER));
+    const lines = page.locator(".strip .lines");
+    await expect(lines).toContainText("USDC");
+    await expect(lines).toContainText(USDC_ISSUER);
   });
 });

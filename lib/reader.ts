@@ -15,14 +15,14 @@ export interface Reading {
   entry?: AuthEntryView;
   /** Set for a transaction that already ran. */
   past?: { successful: boolean; ledger: number };
+  /** Set when contract resolution hit a network error; raw values are still shown. */
+  networkError?: boolean;
   /** The network that the page used for this result. */
   network?: NetworkId;
   /** The label file that each contract uses. */
   sources: Map<string, Review>;
 }
 export type Outcome = { ok: true; reading: Reading } | { ok: false; problem: Problem };
-
-class NetworkError extends Error {}
 
 function context(networkPassphrase: string, resolver: Resolver): { ctx: ReadContext; sources: Map<string, Review>; failed: () => boolean } {
   const sources = new Map<string, Review>();
@@ -56,8 +56,7 @@ async function decode(
   const reading: Reading = kind === "transaction"
     ? { transaction: await readTransaction(xdr, ctx), network: networkId, sources }
     : { entry: await readAuthPreimage(xdr, ctx), network: networkId, sources };
-  if (failed()) throw new NetworkError();
-  return reading;
+  return failed() ? { ...reading, networkError: true } : reading;
 }
 
 const codeOf = (error: unknown): unknown => (typeof error === "object" && error !== null && "code" in error ? error.code : undefined);
@@ -84,7 +83,7 @@ export async function readText(text: string, networkId: NetworkId, sendHash = fa
     const reading = await decode(found.envelopeXdr, "transaction", networkId, network.networkPassphrase, resolver);
     return { ok: true, reading: { ...reading, past: { successful: found.successful, ledger: found.ledger } } };
   } catch (error) {
-    if (error instanceof NetworkError || codeOf(error) === "rpc_error") return { ok: false, problem: "network" };
+    if (codeOf(error) === "rpc_error") return { ok: false, problem: "network" };
     return { ok: false, problem: codeOf(error) === "wrong_network" ? "wrong_network" : "unreadable" };
   }
 }

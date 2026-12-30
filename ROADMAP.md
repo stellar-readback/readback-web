@@ -18,7 +18,7 @@ If a task belongs to a different repo, add it to the roadmap of that repo.
 
 ## Status
 
-Tasks of this repo: 6 done / 29 total. M0 is not in the count.
+Tasks of this repo: 12 done / 29 total. M0 is not in the count.
 
 ## M0: Done
 
@@ -37,38 +37,35 @@ A result must not hide a value, and an error must not look like a fact. This com
   - Owner: agent, after a person agrees. Size: small. Depends on: nothing.
   - Done when: Tests cover a contract in the list and one that is not in the list, in the main call. The text is in three languages.
 
-- [ ] **WEB-2: Show the raw call after a network error**
+- [x] **WEB-2: Show the raw call after a network error**
   - What: Show the raw call from the text, and the network error beside it.
   - Why: One failed request removes the full result. The raw values need no network. See [B1](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#121-what-would-break), [R5](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements), [S3](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#5-safety-requirements).
   - Owner: agent. Size: medium. Depends on: nothing.
   - Done when: A browser test with no server shows each argument of the call and the network error. The page does not say that the call is explained.
-  - Scaffold: `tests/e2e/README.md`
 
-- [ ] **WEB-3: Show that a token or label request failed**
+- [x] **WEB-3: Show that a token or label request failed**
   - What: Show the new mark or reason of core, in three languages.
   - Why: Now the page shows a raw number and does not say that a request failed. See [B2](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#121-what-would-break), [S10](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#5-safety-requirements).
   - Owner: agent. Size: small. Depends on: [CORE-6](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m1-correct-and-honest-results), [LABELS-1](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md#m1-correct-and-honest-results).
   - Done when: A test with a failed token request shows that the scale could not be read.
 
-- [ ] **WEB-4: Show the correct counts**
+- [x] **WEB-4: Show the correct counts**
   - What: Show a caution for hidden members. Do not count list positions that are not in the call. Say "a label for each value" only when all counts are 0.
   - Why: The page can say that each value has a label when a receiver has none. It can also say "14 values have no label" when none is missing. See [E2](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [E6](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [S3](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#5-safety-requirements).
   - Owner: agent, after a person agrees. Size: small. Depends on: [CORE-4](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m1-correct-and-honest-results), [CORE-5](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m1-correct-and-honest-results).
   - Done when: Tests cover a hidden struct member and a list that is shorter than the labels.
 
-- [ ] **WEB-5: Add a caution when a different account pays**
+- [x] **WEB-5: Add a caution when a different account pays**
   - What: Compare the address that approves with the source of the operation. For a rule with no `auth`, do not say who pays. Decide also how to show a receiver that is not the source: this is normal in a transfer, but not when a person takes out their own money.
   - Why: The sentence is the same when the money comes from a different account. See [E3](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
   - Owner: agent, after a person agrees. Size: small. Depends on: [CORE-8](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m1-correct-and-honest-results).
   - Done when: Tests cover the same account, a different account and a rule with no `auth`, in three languages.
-  - Scaffold: `lib/payer.ts`, `tests/unit/payer.test.ts`
 
-- [ ] **WEB-6: Show the mark of an unverified token in the sentence**
+- [x] **WEB-6: Show the mark of an unverified token in the sentence**
   - What: Show the mark and the short contract ID in the sentence. For a Stellar asset that is not in the list of known tokens, show the short issuer in the sentence.
   - Why: A token can use a known name. The page knows only 6 names, so the caution for a different issuer covers few cases. See [E4](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [E13](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [R9](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements), [S1](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#5-safety-requirements).
   - Owner: agent. Size: small. Depends on: [CORE-7](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m1-correct-and-honest-results), [LABELS-1](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md#m1-correct-and-honest-results).
   - Done when: Browser tests cover an unverified token, a Stellar asset in the list and one that is not in the list.
-  - Scaffold: `tests/e2e/README.md`
 
 - [x] **WEB-7: Show the status and the source of the labels in the permission list**
   - What: Show "draft" for each described call in the permission list. Use the same rule for the name of the project as for the main call, and show the same caution for another contract with the same code.
@@ -88,12 +85,11 @@ A result must not hide a value, and an error must not look like a fact. This com
   - Owner: agent. Size: small. Depends on: nothing.
   - Done when: A browser test changes the network, and the old result is not on the page.
 
-- [ ] **WEB-9: Name the asset in "Add trustline"**
+- [x] **WEB-9: Name the asset in "Add trustline"**
   - What: Show the asset in the sentence and in the fields.
   - Why: The asset is only in the closed raw call now. See [E7](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
   - Owner: agent. Size: small. Depends on: [CORE-9](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m1-correct-and-honest-results), [LABELS-1](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md#m1-correct-and-honest-results).
   - Done when: A browser test of `trust` shows the code and the issuer with the raw call closed.
-  - Scaffold: `tests/e2e/README.md`
 
 ## M2: Complete reading
 
@@ -244,3 +240,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-30 | WEB-1 | Done. The page names a project only for a contract in the review, and gives a caution for the same code in another contract. WEB-7 now includes this caution |
 | 2026-12-30 | WEB-29 | New task: the label editor selects a project for another contract with the same code |
 | 2026-12-30 | WEB-7, WEB-8, WEB-20, WEB-28, WEB-29 | Done. Showed draft status and label source in permission trees (WEB-7), used `labelSource` in the label editor dropdown (WEB-29), added `NetworkNote` and cleared results on network change (WEB-8), refused overly long inputs before secret scanning (WEB-20), and replaced "SPEC section" test comments (WEB-28) |
+| 2026-12-30 | WEB-2..6, WEB-9 | Done. Kept raw call visible alongside network error alert on RPC failure (WEB-2), showed token/label source failure messages in 3 languages (WEB-3), counted hidden members and excluded out-of-bounds list fields from omitted counts (WEB-4), added different-payer caution via `lib/payer.ts` (WEB-5), kept unverified token marks and unknown Stellar issuers in sentences (WEB-6), and displayed the asset in both sentence and visible fields for `Add trustline` (WEB-9) |

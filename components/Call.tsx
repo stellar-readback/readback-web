@@ -67,10 +67,18 @@ function Origin({ source }: { source: LabelSource }) {
   );
 }
 
-export function Strip({ view, step, review }: { view: InvocationView; step?: string; review?: Review }) {
+function visibleFields(view: Extract<InvocationView, { described: true }>): Line[] {
+  if (view.assetLabel === undefined) return view.fields;
+  const hasAsset = view.fields.some((line) => line.label === "Asset" || issuedAmount(line) !== null);
+  return hasAsset ? view.fields : [...view.fields, { label: "Asset", value: view.assetLabel }];
+}
+
+export function Strip({
+  view, step, review, operationSource,
+}: { view: InvocationView; step?: string; review?: Review; operationSource?: string }) {
   const { t, pack } = useSettings();
   const source = view.described && review ? labelSource(view.contract, review) : undefined;
-  const unknown = gaps(view, t, pack, source);
+  const unknown = gaps(view, t, pack, source, operationSource);
   return (
     <article className="strip" data-described={view.described}>
       <div className="holder">
@@ -79,7 +87,7 @@ export function Strip({ view, step, review }: { view: InvocationView; step?: str
       </div>
       <div className="paper">
         <p className="sentence" data-testid="sentence">{sentence(view, pack)}</p>
-        {view.described && <Lines lines={view.fields} translate />}
+        {view.described && <Lines lines={visibleFields(view)} translate />}
         <section className="gaps">
           <h3>{t.result.unknownTitle}</h3>
           {unknown.length === 0 ? <p>{t.result.allKnown}</p> : <ul>{unknown.map((text) => <li key={text}>{text}</li>)}</ul>}
@@ -101,7 +109,7 @@ function Node({ node, sources }: { node: AuthNodeView; sources?: ReadonlyMap<str
     <li>
       <div className="node" data-described={isCall && invocation.described}>
         <p className="node-sentence">{isCall ? sentence(invocation, pack) : t.result.creation}</p>
-        {isCall && invocation.described && <Lines lines={invocation.fields} translate />}
+        {isCall && invocation.described && <Lines lines={visibleFields(invocation)} translate />}
         {unknown.map((text) => <p key={text}>{text}</p>)}
         {source && <Origin source={source} />}
         <Raw view={invocation} />
