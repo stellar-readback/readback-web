@@ -57,11 +57,16 @@ export function Checker() {
     reset(); // an old result must not stay beside new text
   };
 
-  const submit = (): void => {
+  const submit = (sendHash = false): void => {
     reset();
     setFromUser(true);
     setBusy(true);
-    void start(readText(text, network));
+    void start(readText(text, network, sendHash));
+  };
+
+  const clear = (): void => {
+    edit("");
+    field.current?.focus();
   };
 
   const show = (chosen: Example): void => {
@@ -82,14 +87,23 @@ export function Checker() {
           <label htmlFor="input">{t.check.field}</label>
           <textarea
             id="input" ref={field} value={text} rows={4} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
-            aria-describedby={problem ? "problem hint" : "hint"} aria-invalid={problem !== null}
+            aria-describedby={problem ? "problem hint" : "hint"} aria-invalid={problem !== null && problem !== "hash"}
             onChange={(event) => edit(event.target.value)}
           />
           <p id="hint" className="hint">{t.check.hint}</p>
           <div role="alert">{problem && <p id="problem" className="problem">{t.problems[problem]}</p>}</div>
           <div className="actions">
-            <button type="submit" className="primary" disabled={busy}>{busy ? t.check.working : t.check.button}</button>
-            {text !== "" && <button type="button" onClick={() => { edit(""); field.current?.focus(); }}>{t.check.clear}</button>}
+            {problem === "hash" ? (
+              <>
+                <button type="button" className="primary" onClick={clear}>{t.check.hashNo}</button>
+                <button type="button" onClick={() => submit(true)}>{t.check.hashYes}</button>
+              </>
+            ) : (
+              <>
+                <button type="submit" className="primary" disabled={busy}>{busy ? t.check.working : t.check.button}</button>
+                {text !== "" && <button type="button" onClick={clear}>{t.check.clear}</button>}
+              </>
+            )}
           </div>
         </form>
         <div className="examples">

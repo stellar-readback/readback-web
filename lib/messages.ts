@@ -14,7 +14,7 @@ export interface Messages {
   networks: { mainnet: string; testnet: string };
   footer: string;
   check: {
-    title: string; lead: string; field: string; hint: string; button: string; working: string; clear: string;
+    title: string; lead: string; field: string; hint: string; button: string; working: string; clear: string; hashYes: string; hashNo: string;
     examples: string; example: Record<ExampleId, string>; exampleNote: string; privacy: string;
   };
   problems: Record<Problem, string>;
@@ -57,14 +57,16 @@ const en: Messages = {
     field: "Transaction or transaction hash",
     hint: "Never paste a secret key or recovery words. Nobody needs them to read a transaction.",
     button: "Read it back", working: "Reading…", clear: "Clear",
+    hashYes: "Yes, look up this transaction", hashNo: "No, or I do not know: clear it",
     examples: "Or look at an example:",
     example: { transfer: "Send money", swap: "Swap tokens", unknown: "A call with no explanation" },
     exampleNote: "This is an example, not your transaction. The contracts are real and the accounts are made up.",
-    privacy: "Your browser does the reading. The pasted transaction does not leave this page. The network server gets only contract IDs, or the hash if you paste one.",
+    privacy: "Your browser does the reading. The pasted transaction does not leave this page. The network server gets only contract IDs, or the hash if you agree to send it.",
   },
   problems: {
     empty: "Paste a transaction first.",
     secret: "That looked like a secret key or recovery words, so the field is now empty. Nothing was sent. If you pasted it on another site too, move your funds to a new account.",
+    hash: "Is this a transaction hash? A private key can look the same. A hash is public, but a private key is secret and must never be sent. Nothing was sent yet. If you agree, the hash goes to the network server.",
     unknown: "This is not a transaction that Readback knows. In your wallet, look for “Copy XDR” or “Transaction details”, and copy the full text.",
     not_found: "The network server does not have this hash. It keeps only some days of history. Also check that the network at the top is correct.",
     network: "The network server did not answer, so the call cannot be explained. This says nothing about the transaction itself. Try again in a minute.",
@@ -148,14 +150,16 @@ const es: Messages = {
     field: "Transacción o hash de una transacción",
     hint: "Nunca pegues una clave secreta ni palabras de recuperación. Nadie las necesita para leer una transacción.",
     button: "Leer la transacción", working: "Leyendo…", clear: "Borrar",
+    hashYes: "Sí, buscar esta transacción", hashNo: "No, o no lo sé: borrar",
     examples: "O mira un ejemplo:",
     example: { transfer: "Enviar dinero", swap: "Cambiar tokens", unknown: "Una llamada sin explicación" },
     exampleNote: "Esto es un ejemplo, no tu transacción. Los contratos son reales y las cuentas son inventadas.",
-    privacy: "Tu navegador hace la lectura. La transacción pegada no sale de esta página. El servidor de la red solo recibe identificadores de contratos, o el hash si pegas uno.",
+    privacy: "Tu navegador hace la lectura. La transacción pegada no sale de esta página. El servidor de la red solo recibe identificadores de contratos, o el hash si aceptas enviarlo.",
   },
   problems: {
     empty: "Primero pega una transacción.",
     secret: "Eso parecía una clave secreta o palabras de recuperación, así que el campo ahora está vacío. No se envió nada. Si también lo pegaste en otro sitio, mueve tus fondos a una cuenta nueva.",
+    hash: "¿Es esto el hash de una transacción? Una clave privada puede tener el mismo aspecto. Un hash es público, pero una clave privada es secreta y nunca se debe enviar. Todavía no se envió nada. Si aceptas, el hash va al servidor de la red.",
     unknown: "Esto no es una transacción que Readback conozca. En tu billetera, busca “Copiar XDR” o “Detalles de la transacción” y copia el texto completo.",
     not_found: "El servidor de la red no tiene este hash. Solo guarda algunos días de historial. Comprueba también que la red de arriba sea la correcta.",
     network: "El servidor de la red no respondió, así que la llamada no se puede explicar. Esto no dice nada sobre la transacción en sí. Inténtalo de nuevo en un minuto.",
@@ -239,14 +243,16 @@ const fr: Messages = {
     field: "Transaction ou hash de transaction",
     hint: "Ne collez jamais une clé secrète ou des mots de récupération. Personne n’en a besoin pour lire une transaction.",
     button: "Lire la transaction", working: "Lecture…", clear: "Effacer",
+    hashYes: "Oui, chercher cette transaction", hashNo: "Non, ou je ne sais pas : effacer",
     examples: "Ou regardez un exemple :",
     example: { transfer: "Envoyer de l’argent", swap: "Échanger des jetons", unknown: "Un appel sans explication" },
     exampleNote: "Ceci est un exemple, pas votre transaction. Les contrats sont réels et les comptes sont inventés.",
-    privacy: "Votre navigateur fait la lecture. La transaction collée ne quitte pas cette page. Le serveur du réseau reçoit seulement des identifiants de contrats, ou le hash si vous en collez un.",
+    privacy: "Votre navigateur fait la lecture. La transaction collée ne quitte pas cette page. Le serveur du réseau reçoit seulement des identifiants de contrats, ou le hash si vous acceptez de l’envoyer.",
   },
   problems: {
     empty: "Collez d’abord une transaction.",
     secret: "Ce texte ressemblait à une clé secrète ou à des mots de récupération, donc le champ est maintenant vide. Rien n’a été envoyé. Si vous l’avez aussi collé sur un autre site, déplacez vos fonds vers un nouveau compte.",
+    hash: "Est-ce le hash d’une transaction ? Une clé privée peut avoir la même apparence. Un hash est public, mais une clé privée est secrète et ne doit jamais être envoyée. Rien n’a encore été envoyé. Si vous acceptez, le hash va au serveur du réseau.",
     unknown: "Readback ne reconnaît pas de transaction dans ce texte. Dans votre portefeuille, cherchez « Copier XDR » ou « Détails de la transaction », et copiez tout le texte.",
     not_found: "Le serveur du réseau n’a pas ce hash. Il garde seulement quelques jours d’historique. Vérifiez aussi que le réseau choisi en haut est le bon.",
     network: "Le serveur du réseau n’a pas répondu, donc l’appel ne peut pas être expliqué. Cela ne dit rien sur la transaction elle-même. Réessayez dans une minute.",

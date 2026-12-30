@@ -8,7 +8,7 @@ import { classifyInput, compact, type InputKind } from "./input.ts";
 import { LABELS, type Review } from "./labels.ts";
 import { type NetworkId, NETWORKS } from "./networks.ts";
 
-export type Problem = Exclude<InputKind, "transaction" | "auth_preimage" | "hash"> | "not_found" | "network" | "wrong_network" | "unreadable";
+export type Problem = Exclude<InputKind, "transaction" | "auth_preimage"> | "not_found" | "network" | "wrong_network" | "unreadable";
 
 export interface Reading {
   transaction?: TransactionView;
@@ -58,10 +58,16 @@ async function decode(xdr: string, kind: "transaction" | "auth_preimage", networ
 
 const codeOf = (error: unknown): unknown => (typeof error === "object" && error !== null && "code" in error ? error.code : undefined);
 
-/** Reads pasted text. Only contract IDs, ledger keys and a transaction hash go to the RPC server. */
-export async function readText(text: string, networkId: NetworkId): Promise<Outcome> {
+/**
+ * Reads pasted text. Only contract IDs, ledger keys and a transaction hash go to the RPC server.
+ * A raw private key can have the same form as a hash. Thus the problem "hash" asks the person first, and
+ * `sendHash` must be true only after they agree.
+ */
+export async function readText(text: string, networkId: NetworkId, sendHash = false): Promise<Outcome> {
   const { kind } = classifyInput(text);
-  if (kind === "empty" || kind === "secret" || kind === "unknown") return { ok: false, problem: kind };
+  if (kind === "empty" || kind === "secret" || kind === "unknown" || (kind === "hash" && !sendHash)) {
+    return { ok: false, problem: kind };
+  }
   const network = NETWORKS[networkId];
   const value = compact(text);
   try {

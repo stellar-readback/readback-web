@@ -30,6 +30,26 @@ it("a text that is not a transaction makes no request", async () => {
   await expect(readText("", "mainnet")).resolves.toEqual({ ok: false, problem: "empty" });
 });
 
+it("64 characters that can be a private key make no request before the person agrees", async () => {
+  const before = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = () => {
+    requests++;
+    return Promise.reject(new Error("no network in a test"));
+  };
+  try {
+    const text = sha256("a hash or a key");
+    for (const form of [text, text.toUpperCase(), ` ${text}\n`]) {
+      await expect(readText(form, "mainnet")).resolves.toEqual({ ok: false, problem: "hash" });
+    }
+    expect(requests).toBe(0);
+    await expect(readText(text, "mainnet", true)).resolves.toEqual({ ok: false, problem: "network" });
+    expect(requests).toBeGreaterThan(0);
+  } finally {
+    globalThis.fetch = before;
+  }
+});
+
 it("an RPC server that does not answer gives the network problem", async () => {
   const before = globalThis.fetch;
   globalThis.fetch = () => Promise.reject(new Error("no network in a test"));

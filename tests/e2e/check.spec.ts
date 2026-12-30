@@ -1,11 +1,12 @@
 // SPEC section 2 (rules 2, 6 and 7) and section 7: the first page
+import type { Page } from "@playwright/test";
 import { Keypair } from "@stellar/stellar-sdk";
 import {
   addr, authEntry, contract, credentials, envelope as envelopeFrom, feeBump, i128, invocationJson, invokeOp, type Json, legacyPreimage,
   paymentOp, preimageWithAddress, struct, TESTNET, TOKEN, USDC_ISSUER, USDC_SAC,
 } from "../../../readback-core/tests/helpers/build.ts";
-import { MESSAGES } from "../../lib/messages.ts";
-import { ALICE, asset, BOB, CAROL, deploy, expect, keyBytes, labelFile, open, phrase, read, test } from "../helpers/page.ts";
+import { type Locale, MESSAGES } from "../../lib/messages.ts";
+import { ALICE, asset, BOB, CAROL, deploy, expect, keyBytes, labelFile, type Net, open, phrase, read, test } from "../helpers/page.ts";
 
 const t = MESSAGES.en;
 const envelope = (operations: Json[]): string => envelopeFrom(operations, ALICE);
@@ -178,11 +179,17 @@ test.describe("a pasted transaction", () => {
   });
 });
 
+/** Gives a hash to the page and agrees to send it. */
+async function lookUp(page: Page, hash: string): Promise<void> {
+  await read(page, hash);
+  await page.getByRole("button", { name: t.check.hashYes }).click();
+}
+
 test.describe("a transaction hash", () => {
   test("a failed transaction shows its notice above the sentence", async ({ page, net }) => {
     net.ledger.ran(HASH, envelope([invokeOp(send(USDC_SAC))]), 500, "FAILED");
     await open(page);
-    await read(page, HASH);
+    await lookUp(page, HASH);
     const notice = page.getByText(t.result.failed(500));
     await expect(notice).toBeVisible();
     await expect(page.getByTestId("sentence")).toHaveText(sentence("25 USDC"));
@@ -192,7 +199,7 @@ test.describe("a transaction hash", () => {
   test("a transaction that ran does not show the notice", async ({ page, net }) => {
     net.ledger.ran(HASH, envelope([invokeOp(send(USDC_SAC))]), 500, "SUCCESS");
     await open(page);
-    await read(page, HASH);
+    await lookUp(page, HASH);
     await expect(page.getByText(t.result.done(500))).toBeVisible();
     await expect(page.getByText(t.result.failed(500))).toHaveCount(0);
   });
@@ -200,15 +207,82 @@ test.describe("a transaction hash", () => {
   test("a contract that changed later is not explained", async ({ page, net }) => {
     net.ledger.ran(HASH, envelope([invokeOp(send(TOKEN))]), 99, "SUCCESS"); // the instance changed at ledger 100
     await open(page);
-    await read(page, HASH);
+    await lookUp(page, HASH);
     await expect(page.locator(".strip").getByText(t.result.notExplained, { exact: true })).toBeVisible();
   });
 
   test("a hash that the server does not have", async ({ page }) => {
     await open(page);
-    await read(page, HASH);
+    await lookUp(page, HASH);
     await expect(page.getByRole("alert").filter({ hasText: t.problems.not_found })).toBeVisible();
   });
+});
+
+test.describe("the page asks before it sends 64 characters that can be a private key", () => {
+  const rawKey = (): string => Buffer.from(Keypair.random().rawSecretKey()).toString("hex");
+  const question = (page: Page, locale: Locale = "en") => page.getByRole("alert").filter({ hasText: MESSAGES[locale].problems.hash });
+  const isIn = (net: Net, text: string): boolean => [...net.sent, ...net.own].some(({ url, body }) => (url + body).toLowerCase().includes(text.toLowerCase()));
+
+  for (const [name, change] of [
+    ["lower case", (key: string) => key],
+    ["upper case", (key: string) => key.toUpperCase()],
+    ["with spaces", (key: string) => ` ${key.slice(0, 32)} ${key.slice(32)} `],
+  ] as const) {
+    test(`"no" clears the field, and nothing was sent: ${name}`, async ({ page, net }) => {
+      const key = rawKey();
+      await open(page);
+      await read(page, change(key));
+      await expect(question(page)).toBeVisible();
+      await page.getByRole("button", { name: t.check.hashNo }).click();
+      await expect(page.locator("#input")).toHaveValue("");
+      await expect(page.locator("#input")).toBeFocused();
+      await expect(question(page)).toHaveCount(0);
+      expect(net.sent).toEqual([]);
+      expect(isIn(net, key)).toBe(false);
+    });
+  }
+
+  test("only \"yes\" sends the hash, also after a second question", async ({ page, net }) => {
+    await open(page);
+    await read(page, HASH);
+    await expect(question(page)).toBeVisible();
+    await page.locator("#input").fill("cd".repeat(32)); // an answer is for one text only
+    await expect(question(page)).toHaveCount(0);
+    await page.locator("form button[type=submit]").click();
+    await expect(question(page)).toBeVisible();
+    expect(net.sent).toEqual([]);
+    await page.getByRole("button", { name: t.check.hashYes }).click();
+    await expect(page.getByRole("alert").filter({ hasText: t.problems.not_found })).toBeVisible();
+    expect(isIn(net, "cd".repeat(32))).toBe(true);
+    expect(isIn(net, HASH)).toBe(false);
+  });
+
+  test("with only the keyboard, the first answer is \"no\"", async ({ page, net }) => {
+    await open(page);
+    await page.locator("#input").fill(HASH);
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(question(page)).toBeVisible();
+    await expect(page.locator("#input")).toBeFocused();
+    await expect(page.locator("#input")).toHaveAccessibleDescription(new RegExp(t.problems.hash.slice(0, 32).replace("?", "\\?")));
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: t.check.hashNo })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: t.check.hashYes })).toBeFocused();
+    expect(net.sent).toEqual([]);
+  });
+
+  for (const locale of ["en", "es", "fr"] as const) {
+    test(`the question and the answers fit on the page: ${locale}`, async ({ page }) => {
+      await open(page);
+      await page.locator("header select").first().selectOption(locale);
+      await read(page, HASH);
+      await expect(question(page, locale)).toBeVisible();
+      await expect(page.getByRole("button", { name: MESSAGES[locale].check.hashNo })).toBeVisible();
+      await expect(page.getByRole("button", { name: MESSAGES[locale].check.hashYes })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    });
+  }
 });
 
 test.describe("a secret is refused", () => {

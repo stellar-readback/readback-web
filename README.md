@@ -17,7 +17,7 @@ The page is in English, Spanish and French. No person has checked the translatio
 ## What happens with your data
 
 - Your browser reads the transaction. The text that you paste does not leave the page.
-- The page asks a Stellar network server about the contracts. That server sees the contract IDs and your internet address. If you paste a hash, it also sees the hash.
+- The page asks a Stellar network server about the contracts. That server sees the contract IDs and your internet address. If you paste a transaction hash, the page asks you first, because a private key can look the same. If you agree, the server also sees the hash.
 - If the text looks like a secret key or recovery words, the page clears the field and sends nothing. This is a help, not a guarantee. Never paste a secret.
 - The page stores only your choice of language and network.
 
