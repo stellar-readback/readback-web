@@ -1,5 +1,5 @@
 // One page with a network that this file controls. No request leaves the computer.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { StrKey, xdr } from "@stellar/stellar-sdk";
 import { type Page, test as base } from "@playwright/test";
 import { type Json, sha256, TOKEN, USDC, USDC_SAC, XLM_SAC } from "../../../readback-core/tests/helpers/build.ts";
@@ -35,7 +35,11 @@ export function labelFile(name: string): { hash: string; file: LabelFile } {
 /** Puts a contract on the fake network with the hash and the interface of a real one. */
 export function deploy(ledger: FakeLedger, contract: string, name: string): void {
   const { hash, file } = labelFile(name);
-  ledger.code(wasmWithSpec(file.spec.map((entry) => xdr.ScSpecEntry.fromXdr(entry, "base64") as xdr.ScSpecEntry)), hash);
+  const fixture = new URL(`../fixtures/wasm/${hash}.wasm`, import.meta.url);
+  const code = existsSync(fixture)
+    ? new Uint8Array(readFileSync(fixture))
+    : wasmWithSpec(file.spec.map((entry) => xdr.ScSpecEntry.fromXdr(entry, "base64") as xdr.ScSpecEntry));
+  ledger.code(code, hash);
   ledger.instance(contract, { wasm: hash });
 }
 

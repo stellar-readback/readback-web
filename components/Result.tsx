@@ -28,10 +28,11 @@ function OtherOperation({ operation, step }: { operation: OperationView; step?: 
 
 export function Result({ reading }: { reading: Reading }) {
   const { t } = useSettings();
-  const { transaction, entry, past, network, sources } = reading;
+  const { transaction, entry, past, networkError, network, sources } = reading;
   return (
     <div className="result">
       {network && <NetworkNote network={network} />}
+      {networkError && <p className="problem" role="alert">{t.problems.network}</p>}
       {past && <p className={past.successful ? "notice" : "notice failed"}>{past.successful ? t.result.done(past.ledger) : t.result.failed(past.ledger)}</p>}
       {transaction && (
         <>
@@ -44,7 +45,7 @@ export function Result({ reading }: { reading: Reading }) {
               return (
                 <li key={operation.index}>
                   {invocation
-                    ? <Strip view={invocation} step={step} review={sources.get(invocation.contract)} />
+                    ? <Strip view={invocation} step={step} review={sources.get(invocation.contract)} operationSource={operation.source ?? transaction.source} />
                     : <OtherOperation operation={operation} step={step} />}
                   {operation.source !== null && <p className="account">{t.result.from} <code>{operation.source}</code></p>}
                   {(invocation || operation.auth.length > 0) && <Permissions entries={operation.auth} sources={sources} />}

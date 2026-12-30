@@ -6,9 +6,6 @@ The spec files in this folder are real tests. This file lists only the cases tha
 
 | Task | Case | File |
 |---|---|---|
-| WEB-2 | With no server, the page shows each argument and the network error | `check.spec.ts` |
-| WEB-6 | An unverified token, a known Stellar asset and an unknown one | `check.spec.ts` |
-| WEB-9 | `trust` shows the code and the issuer with the raw call closed | `check.spec.ts` |
 | WEB-10 | A memo, a fee-bump transaction and no time limit, at 320 px too | `conditions.spec.ts`, new |
 | WEB-11 | A sentence for each classic operation | `operations.spec.ts`, new |
 | WEB-15 | The current tests in Firefox and WebKit | `playwright.config.ts`: two new projects, no new spec file |

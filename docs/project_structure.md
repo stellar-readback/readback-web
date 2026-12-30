@@ -56,9 +56,9 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── messages.ts            All text of the page in three languages
 │   ├── networks.ts            RPC servers. The security policy uses them
 │   ├── settings.ts            Language and network, in browser storage
+│   ├── payer.ts               Compares the approving account (`authAddress`) with the operation source
 │   ├── facts.ts               Scaffold: facts about extreme values
-│   ├── interfaces.ts          Scaffold: contract interfaces for the editor only
-│   └── payer.ts               Scaffold: the account that approves, and the source
+│   └── interfaces.ts          Scaffold: contract interfaces for the editor only
 ├── next.config.ts             Security policy and headers
 ├── package.json
 ├── package-lock.json
@@ -116,13 +116,12 @@ Use these steps to start such a task:
 
 | Path | Task | State |
 |---|---|---|
-| `lib/payer.ts` | WEB-5 | scaffold |
 | `lib/interfaces.ts` | WEB-22 | scaffold |
 | `lib/facts.ts` | WEB-23 | scaffold |
 | `components/Conditions.tsx` | WEB-10 | scaffold |
 | `components/ClassicOperation.tsx` | WEB-11 | scaffold |
-| `tests/unit/payer.test.ts`, `interfaces.test.ts`, `facts.test.ts`, `conditions.test.tsx`, `classic-operation.test.tsx` | The task of the file with the same name | scaffold |
-| `tests/e2e/README.md` | WEB-2, WEB-6, WEB-9, WEB-10, WEB-11, WEB-15, WEB-21 | scaffold |
+| `tests/unit/interfaces.test.ts`, `facts.test.ts`, `conditions.test.tsx`, `classic-operation.test.tsx` | The task of the file with the same name | scaffold |
+| `tests/e2e/README.md` | WEB-10, WEB-11, WEB-15, WEB-21 | scaffold |
 
 ### Tasks with no new file
 
@@ -130,8 +129,7 @@ These tasks change files that exist, so there is no scaffold for them.
 
 | Task | File |
 |---|---|
-| WEB-2 | `lib/reader.ts`, `components/Checker.tsx`, `components/Result.tsx` |
-| WEB-3, WEB-4, WEB-6, WEB-9, WEB-13 | `lib/present.ts`, `components/Call.tsx`, `lib/messages.ts` |
+| WEB-13 | `lib/present.ts`, `components/Call.tsx`, `lib/messages.ts` |
 | WEB-12 | `components/Call.tsx` |
 | WEB-15 | `playwright.config.ts`, `.github/workflows/ci.yml` |
 | WEB-16 | `.github/workflows/ci.yml`, `tests/integration/labels.test.ts` |

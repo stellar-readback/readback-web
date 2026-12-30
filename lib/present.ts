@@ -2,6 +2,7 @@ import { type InvocationView, type Line, type PhrasePack, sentenceParts } from "
 import type { LabelSource } from "./label-source.ts";
 import { sameCode, tokenForAsset } from "./labels.ts";
 import type { Messages } from "./messages.ts";
+import { findPayer } from "./payer.ts";
 
 const ADDRESS = /\b[GCM][A-Z2-7]{55}(?:[A-Z2-7]{13})?\b/g;
 const ISSUED = /^(\S+) ([A-Za-z0-9]{1,12}):(G[A-Z2-7]{55})$/;
@@ -33,18 +34,28 @@ export function valueText(line: Line, pack: PhrasePack): string {
 
 export function sentence(view: InvocationView, pack: PhrasePack): string {
   return sentenceParts(view, pack).map((part) => {
-    if (typeof part === "string") return part;
+    if (typeof part === "string") return shorten(part);
     const issued = issuedAmount(part);
-    return issued ? `${issued.amount} ${issued.code}` : shorten(valueText(part, pack));
+    if (issued) {
+      return issued.domain !== undefined
+        ? `${issued.amount} ${issued.code}`
+        : `${issued.amount} ${issued.code} (${shorten(issued.issuer)})`;
+    }
+    return shorten(valueText(part, pack));
   }).join("");
 }
 
 /** What a reader must know because the labels do not say it. */
-export function gaps(view: InvocationView, t: Messages, pack: PhrasePack, source?: LabelSource): string[] {
+export function gaps(
+  view: InvocationView, t: Messages, pack: PhrasePack, source?: LabelSource, operationSource?: string,
+): string[] {
   if (!view.described) return [t.result.unexplained, ...(view.reason === "contract_unresolved" ? [t.result.checkNetwork] : [])];
   const found: string[] = [];
   if (source?.kind === "same_code") found.push(t.result.otherContract);
+  const payer = findPayer(view.authAddress, operationSource);
+  if (payer.kind === "different") found.push(t.result.differentPayer(payer.payer));
   if (view.unshownItems !== undefined) found.push(t.result.unshown(view.unshownItems));
+  if (view.unshownMembers !== undefined && view.unshownMembers > 0) found.push(t.result.unshownMembers(view.unshownMembers));
   for (const line of view.fields) {
     const issued = issuedAmount(line);
     const known = issued && issued.domain === undefined ? sameCode(issued.code) : undefined;
@@ -52,7 +63,9 @@ export function gaps(view: InvocationView, t: Messages, pack: PhrasePack, source
   }
   const unverified = view.fields.filter((line) => line.unverified).map((line) => valueText(line, pack));
   if (unverified.length > 0) found.push(t.result.unverified([...new Set(unverified)].join(", ")));
-  if (view.fields.some((line) => line.unscaled)) found.push(t.result.unscaled);
-  if (view.omitted > 0) found.push(t.result.omitted(view.omitted));
+  if (view.fields.some((line) => line.tokenFailed)) found.push(t.result.tokenFailed);
+  if (view.fields.some((line) => line.unscaled && !line.tokenFailed)) found.push(t.result.unscaled);
+  const unlabelledParams = view.omitted - (view.outsideFields ?? 0);
+  if (unlabelledParams > 0) found.push(t.result.omitted(unlabelledParams));
   return [...new Set(found)];
 }

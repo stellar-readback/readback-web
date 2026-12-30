@@ -50,12 +50,22 @@ it("64 characters that can be a private key make no request before the person ag
   }
 });
 
-it("an RPC server that does not answer gives the network problem", async () => {
+it("an RPC server that does not answer returns the raw transaction alongside networkError (WEB-2)", async () => {
   const before = globalThis.fetch;
   globalThis.fetch = () => Promise.reject(new Error("no network in a test"));
   try {
     const text = envelope([invokeOp({ contract: USDC_SAC, fn: "transfer", args: [addr(ACCOUNT), addr(ACCOUNT), i128(1)] })], ACCOUNT);
-    await expect(readText(text, "mainnet")).resolves.toEqual({ ok: false, problem: "network" });
+    const outcome = await readText(text, "mainnet");
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) throw new Error(outcome.problem);
+    expect(outcome.reading).toMatchObject({
+      networkError: true,
+      transaction: {
+        source: ACCOUNT,
+        operations: [{ invocation: { contract: USDC_SAC, functionName: "transfer", described: false } }],
+      },
+    });
+    expect(outcome.reading.transaction?.operations[0]?.invocation?.raw.map((l) => l.value)).toEqual([ACCOUNT, ACCOUNT, "1"]);
   } finally {
     globalThis.fetch = before;
   }

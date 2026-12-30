@@ -24,7 +24,9 @@ export interface Messages {
     failed: (ledger: number) => string; done: (ledger: number) => string;
     from: string; feeFrom: string; details: string; contract: string; asset: string; function: string;
     unknownTitle: string; allKnown: string;
-    omitted: (n: number) => string; unshown: (n: number) => string; unverified: (names: string) => string; unscaled: string;
+    omitted: (n: number) => string; unshown: (n: number) => string; unshownMembers: (n: number) => string;
+    unverified: (names: string) => string; unscaled: string; tokenFailed: string;
+    differentPayer: (payer: string) => string;
     otherIssuer: (code: string, domain: string) => string; issuer: (domain: string) => string; issuedBy: string;
     unexplained: string; checkNetwork: string; danger: string; operation: Record<string, string>; otherOperation: string; upload: string;
     labels: (name: string) => string; labelsSameCode: string; otherContract: string; draft: string; source: string;
@@ -86,8 +88,11 @@ const en: Messages = {
     allKnown: "Readback found a label for each value it shows. It cannot know if the other side is honest.",
     omitted: (n) => (n === 1 ? "One value has no label. It is in the full call below." : `${n} values have no label. They are in the full call below.`),
     unshown: (n) => (n === 1 ? "One list item has no label. Read it in the full call before you sign." : `${n} list items have no label. Read them in the full call before you sign.`),
+    unshownMembers: (n) => (n === 1 ? "One member of a structured value has no label. Read it in the full call before you sign." : `${n} members of structured values have no label. Read them in the full call before you sign.`),
     unverified: (names) => `The token contract itself gives the name and scale in “${names}”. Any contract can use any name.`,
     unscaled: "The scale of a token is not known, so an amount is shown as a raw number.",
+    tokenFailed: "The scale of a token could not be read from the network, so an amount is shown as a raw number.",
+    differentPayer: (payer) => `This call uses approval from ${payer}, not the account that starts this step.`,
     otherIssuer: (code, domain) => `This ${code} does not come from ${domain}. Another account made a token with the same name.`,
     issuer: (domain) => `issued by ${domain}`, issuedBy: "issued by",
     unexplained: "Readback cannot tell you what this step does. If you do not know why your wallet asks for it, do not sign.",
@@ -184,8 +189,11 @@ const es: Messages = {
     allKnown: "Readback encontró una etiqueta para cada valor que muestra. No puede saber si la otra parte es honesta.",
     omitted: (n) => (n === 1 ? "Un valor no tiene etiqueta. Está en la llamada completa, más abajo." : `${n} valores no tienen etiqueta. Están en la llamada completa, más abajo.`),
     unshown: (n) => (n === 1 ? "Un elemento de una lista no tiene etiqueta. Léelo en la llamada completa antes de firmar." : `${n} elementos de una lista no tienen etiqueta. Léelos en la llamada completa antes de firmar.`),
+    unshownMembers: (n) => (n === 1 ? "Un miembro de un valor compuesto no tiene etiqueta. Léelo en la llamada completa antes de firmar." : `${n} miembros de valores compuestos no tienen etiqueta. Léelos en la llamada completa antes de firmar.`),
     unverified: (names) => `El propio contrato del token da el nombre y la escala en “${names}”. Cualquier contrato puede usar cualquier nombre.`,
     unscaled: "No se conoce la escala de un token, así que una cantidad se muestra como número sin escala.",
+    tokenFailed: "No se pudo leer la escala de un token desde la red, así que una cantidad se muestra como número sin escala.",
+    differentPayer: (payer) => `Esta llamada usa la aprobación de ${payer}, no la cuenta que inicia este paso.`,
     otherIssuer: (code, domain) => `Este ${code} no viene de ${domain}. Otra cuenta creó un token con el mismo nombre.`,
     issuer: (domain) => `emitido por ${domain}`, issuedBy: "emitido por",
     unexplained: "Readback no puede decirte qué hace este paso. Si no sabes por qué tu billetera lo pide, no firmes.",
@@ -282,8 +290,11 @@ const fr: Messages = {
     allKnown: "Readback a trouvé une étiquette pour chaque valeur affichée. Il ne peut pas savoir si l’autre partie est honnête.",
     omitted: (n) => (n === 1 ? "Une valeur n’a pas d’étiquette. Elle est dans l’appel complet, plus bas." : `${n} valeurs n’ont pas d’étiquette. Elles sont dans l’appel complet, plus bas.`),
     unshown: (n) => (n === 1 ? "Un élément de liste n’a pas d’étiquette. Lisez-le dans l’appel complet avant de signer." : `${n} éléments de liste n’ont pas d’étiquette. Lisez-les dans l’appel complet avant de signer.`),
+    unshownMembers: (n) => (n === 1 ? "Un membre d’une valeur composée n’a pas d’étiquette. Lisez-le dans l’appel complet avant de signer." : `${n} membres de valeurs composées n’ont pas d’étiquette. Lisez-les dans l’appel complet avant de signer.`),
     unverified: (names) => `Le contrat du jeton donne lui-même le nom et l’échelle dans « ${names} ». Un contrat peut utiliser n’importe quel nom.`,
     unscaled: "L’échelle d’un jeton n’est pas connue, donc un montant est affiché comme nombre brut.",
+    tokenFailed: "L’échelle d’un jeton n’a pas pu être lue depuis le réseau, donc un montant est affiché comme nombre brut.",
+    differentPayer: (payer) => `Cet appel utilise l’accord de ${payer}, pas le compte qui lance cette étape.`,
     otherIssuer: (code, domain) => `Ce ${code} ne vient pas de ${domain}. Un autre compte a créé un jeton avec le même nom.`,
     issuer: (domain) => `émis par ${domain}`, issuedBy: "émis par",
     unexplained: "Readback ne peut pas dire ce que fait cette étape. Si vous ne savez pas pourquoi votre portefeuille la demande, ne signez pas.",

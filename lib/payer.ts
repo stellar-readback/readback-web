@@ -1,19 +1,22 @@
-// Scaffold for WEB-5. Not connected. No behaviour yet.
-// Task: https://github.com/stellar-readback/readback-web/blob/main/ROADMAP.md#m1-correct-and-honest-results
-// What belongs here: the comparison of the account that approves with the source of the operation.
-// It needs the address at `auth` from core (CORE-8). The text is in `lib/messages.ts`.
+import { MuxedAccount, StrKey } from "@stellar/stellar-sdk";
 
 export type Payer =
   /** The address that approves is the source of the operation. */
   | { kind: "source" }
   | { kind: "different"; payer: string; source: string }
-  /** The rule has no `auth`. Do not say who pays. */
+  /** The rule has no `auth`, or there is no operation source to compare against. */
   | { kind: "not_known" };
 
-/**
- * Planned function. `authAddress` is undefined if the rule has no `auth`.
- *
- * Open question: a receiver that is not the source is normal in a transfer. The page does not know which label
- * means "receiver". Does the label file need a mark for this field? That changes the standard form.
- */
-export type FindPayer = (authAddress: string | undefined, source: string) => Payer;
+function baseAccount(address: string): string {
+  if (StrKey.isValidMed25519PublicKey(address)) {
+    return MuxedAccount.fromAddress(address, "0").baseAccount().accountId();
+  }
+  return address;
+}
+
+/** Compares the address that approves (`authAddress`) with the source of the operation. */
+export function findPayer(authAddress: string | undefined, source: string | undefined): Payer {
+  if (authAddress === undefined || source === undefined) return { kind: "not_known" };
+  if (baseAccount(authAddress) === baseAccount(source)) return { kind: "source" };
+  return { kind: "different", payer: authAddress, source };
+}

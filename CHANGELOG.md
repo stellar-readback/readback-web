@@ -7,5 +7,7 @@
 - English, Spanish and French.
 - The page names a project only for a contract in the review of the labels, in main calls, permission lists and the label editor. For another contract with the same code, it shows a caution and draft status.
 - Each result shows the network it used (mainnet for examples), and changing the network clears the previous result.
+- When the RPC server cannot be reached for a pasted transaction or permission, the raw call is still shown alongside the network error.
+- Cautions cover failed token scale requests, hidden struct/tuple members, different-payer approvals, unverified tokens, and unknown Stellar asset issuers in sentences (excluding out-of-bounds list positions from unlabelled counts), and `Add trustline` shows the asset code and issuer in both sentence and fields.
 - Overly long text is refused immediately without storing or sending it.
 - The page asks before it sends a transaction hash, because a private key can look the same.
