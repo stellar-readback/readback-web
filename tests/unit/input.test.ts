@@ -1,11 +1,13 @@
-// SPEC section 2, rule 6: a secret key or a seed phrase is refused, and a real transaction is not
+// PRD S7: a secret key or a seed phrase is refused, and a real transaction is not
 import { Keypair } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 import {
-  addr, ALICE, APP, BOB, envelope, i128, invocationJson, invokeOp, type Json, legacyPreimage, preimageWithAddress, TOKEN,
+  addr, ALICE, APP, BOB, envelope, i128, invocationJson, invokeOp, type Json, legacyPreimage, paymentOp, preimageWithAddress, TOKEN,
 } from "../../../readback-core/tests/helpers/build.ts";
 import { pastedTexts } from "../../../readback-core/tests/helpers/public-cases.ts";
 import { classifyInput } from "../../lib/input.ts";
+import { MESSAGES } from "../../lib/messages.ts";
+import { readText } from "../../lib/reader.ts";
 
 const kind = (text: string): string => classifyInput(text).kind;
 // The public test phrase of BIP-39 (entropy 7f7f…), and 24 words of its word list
@@ -96,5 +98,27 @@ describe("a real transaction is not refused as a secret", () => {
   });
   it("a transaction with many zero bytes", () => {
     expect(texts.map(kind)).toEqual(["transaction", "transaction", "transaction"]);
+  });
+});
+
+describe("overly long input is refused quickly (WEB-20)", () => {
+  it.each<[string, string]>([
+    ["1,000,000 S characters", "S".repeat(1_000_000)],
+    ["1,000,000 characters of repeated words", "word ".repeat(200_000)],
+  ])("refuses %s in under 1 second with a clear problem", async (_name, huge) => {
+    const start = performance.now();
+    const result = classifyInput(huge);
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(1000);
+    expect(["too_long", "unknown"]).toContain(result.kind);
+
+    const outcome = await readText(huge, "mainnet");
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) expect(MESSAGES.en.problems[outcome.problem].trim()).not.toBe("");
+  });
+
+  it("still accepts a large valid transaction with 100 operations", () => {
+    const big = envelope(Array.from({ length: 100 }, () => paymentOp(BOB, "10000000")));
+    expect(kind(big)).toBe("transaction");
   });
 });

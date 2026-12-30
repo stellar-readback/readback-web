@@ -15,6 +15,8 @@ export interface Reading {
   entry?: AuthEntryView;
   /** Set for a transaction that already ran. */
   past?: { successful: boolean; ledger: number };
+  /** The network that the page used for this result. */
+  network?: NetworkId;
   /** The label file that each contract uses. */
   sources: Map<string, Review>;
 }
@@ -47,11 +49,13 @@ function context(networkPassphrase: string, resolver: Resolver): { ctx: ReadCont
   };
 }
 
-async function decode(xdr: string, kind: "transaction" | "auth_preimage", networkPassphrase: string, resolver: Resolver): Promise<Reading> {
+async function decode(
+  xdr: string, kind: "transaction" | "auth_preimage", networkId: NetworkId, networkPassphrase: string, resolver: Resolver,
+): Promise<Reading> {
   const { ctx, sources, failed } = context(networkPassphrase, resolver);
   const reading: Reading = kind === "transaction"
-    ? { transaction: await readTransaction(xdr, ctx), sources }
-    : { entry: await readAuthPreimage(xdr, ctx), sources };
+    ? { transaction: await readTransaction(xdr, ctx), network: networkId, sources }
+    : { entry: await readAuthPreimage(xdr, ctx), network: networkId, sources };
   if (failed()) throw new NetworkError();
   return reading;
 }
@@ -65,19 +69,19 @@ const codeOf = (error: unknown): unknown => (typeof error === "object" && error 
  */
 export async function readText(text: string, networkId: NetworkId, sendHash = false): Promise<Outcome> {
   const { kind } = classifyInput(text);
-  if (kind === "empty" || kind === "secret" || kind === "unknown" || (kind === "hash" && !sendHash)) {
+  if (kind === "empty" || kind === "secret" || kind === "too_long" || kind === "unknown" || (kind === "hash" && !sendHash)) {
     return { ok: false, problem: kind };
   }
   const network = NETWORKS[networkId];
   const value = compact(text);
   try {
     if (kind !== "hash") {
-      return { ok: true, reading: await decode(value, kind, network.networkPassphrase, createRpcResolver(network)) };
+      return { ok: true, reading: await decode(value, kind, networkId, network.networkPassphrase, createRpcResolver(network)) };
     }
     const found = await findTransaction(network, value);
     if (found.status === "not_found") return { ok: false, problem: "not_found" };
     const resolver = createRpcResolver({ ...network, asOfLedger: found.ledger });
-    const reading = await decode(found.envelopeXdr, "transaction", network.networkPassphrase, resolver);
+    const reading = await decode(found.envelopeXdr, "transaction", networkId, network.networkPassphrase, resolver);
     return { ok: true, reading: { ...reading, past: { successful: found.successful, ledger: found.ledger } } };
   } catch (error) {
     if (error instanceof NetworkError || codeOf(error) === "rpc_error") return { ok: false, problem: "network" };
@@ -88,7 +92,7 @@ export async function readText(text: string, networkId: NetworkId, sendHash = fa
 /** Reads a built-in example. It needs no network. */
 export async function readExample(example: Example): Promise<Outcome> {
   try {
-    return { ok: true, reading: await decode(example.xdr, "transaction", NETWORKS.mainnet.networkPassphrase, exampleResolver) };
+    return { ok: true, reading: await decode(example.xdr, "transaction", "mainnet", NETWORKS.mainnet.networkPassphrase, exampleResolver) };
   } catch {
     return { ok: false, problem: "unreadable" };
   }

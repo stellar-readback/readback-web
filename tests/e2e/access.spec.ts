@@ -1,4 +1,4 @@
-// SPEC section 7: three languages, WCAG 2.2 AA, keyboard, 320 px, light and dark
+// PRD R17, R32: three languages, WCAG 2.2 AA, keyboard, 320 px, light and dark
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { addr, authEntry, credentials, envelope as envelopeFrom, i128, invocationJson, invokeOp, type Json, TOKEN, USDC_SAC } from "../../../readback-core/tests/helpers/build.ts";

@@ -7,6 +7,7 @@ import { createRpcResolver } from "stellar-readback/rpc";
 import {
   type Contract, openContract, pathToText, preview, specFromText, textToPath, textToWords, withFormat, wordsToText,
 } from "@/lib/draft";
+import { labelSource } from "@/lib/label-source";
 import { LABELS } from "@/lib/labels";
 import { NETWORKS } from "@/lib/networks";
 import { useSettings } from "@/lib/settings";
@@ -176,7 +177,10 @@ export function Editor() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const fileHash = work && Object.hasOwn(LABELS, work.contract.hash) ? work.contract.hash : "";
+  const matchedFile = work && Object.hasOwn(LABELS, work.contract.hash) ? LABELS[work.contract.hash] : undefined;
+  const fileHash = work && matchedFile && labelSource(work.contract.id, matchedFile.review).kind === "listed"
+    ? work.contract.hash
+    : "";
   return (
     <div className="editor">
       <h1>{e.title}</h1>

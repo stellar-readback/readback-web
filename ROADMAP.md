@@ -18,7 +18,7 @@ If a task belongs to a different repo, add it to the roadmap of that repo.
 
 ## Status
 
-Tasks of this repo: 1 done / 29 total. M0 is not in the count.
+Tasks of this repo: 6 done / 29 total. M0 is not in the count.
 
 ## M0: Done
 
@@ -70,25 +70,23 @@ A result must not hide a value, and an error must not look like a fact. This com
   - Done when: Browser tests cover an unverified token, a Stellar asset in the list and one that is not in the list.
   - Scaffold: `tests/e2e/README.md`
 
-- [ ] **WEB-7: Show the status and the source of the labels in the permission list**
+- [x] **WEB-7: Show the status and the source of the labels in the permission list**
   - What: Show "draft" for each described call in the permission list. Use the same rule for the name of the project as for the main call, and show the same caution for another contract with the same code.
   - Why: The page shows it for the main call only. See [E11](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [R28](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements).
   - Owner: agent. Size: small. Depends on: WEB-1.
   - Done when: Tests cover a permission below a call and a permission that is signed alone.
-  - Scaffold: the `it.todo` lines in `tests/unit/label-source.test.ts`. Use `labelSource` in `lib/label-source.ts`.
 
-- [ ] **WEB-29: Do not name a project for another contract in the label editor**
+- [x] **WEB-29: Do not name a project for another contract in the label editor**
   - What: When a person loads a contract that is not in the review, do not select the name of the project in the list. Use `labelSource`.
   - Why: The list "Contract with a label file" selects the project for each contract with the same code. See [E5](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
   - Owner: agent. Size: small. Depends on: WEB-1.
   - Done when: A test loads an unlisted contract with labelled code, and the name of the project is not selected.
 
-- [ ] **WEB-8: Show the network in each result**
+- [x] **WEB-8: Show the network in each result**
   - What: Show the name of the network in the result. Remove the result when the person changes the network.
   - Why: The old result stays on the page after a change of the network. See [E8](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
   - Owner: agent. Size: small. Depends on: nothing.
   - Done when: A browser test changes the network, and the old result is not on the page.
-  - Scaffold: `components/NetworkNote.tsx`, `tests/unit/network-note.test.tsx`, `tests/e2e/README.md`
 
 - [ ] **WEB-9: Name the asset in "Add trustline"**
   - What: Show the asset in the sentence and in the fields.
@@ -168,7 +166,7 @@ People check the labels and the words, and the tests cover more cases.
   - Owner: person. Size: medium. Depends on: WEB-10, WEB-11.
   - Done when: A public report with no personal data says what people did not understand. Each problem has a task.
 
-- [ ] **WEB-20: Refuse a text that is too long**
+- [x] **WEB-20: Refuse a text that is too long**
   - What: Set a maximum length before the secret check. Do not send or store the text.
   - Why: One million letters stopped the page for some seconds. See [B15](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#121-what-would-break).
   - Owner: agent. Size: small. Depends on: nothing.
@@ -227,7 +225,7 @@ These tasks are not necessary for "100% ready".
   - Owner: person. Size: small. Depends on: WEB-26.
   - Done when: The decision is in `docs/Decision.md` of core.
 
-- [ ] **WEB-28: Replace "SPEC section" in the test comments**
+- [x] **WEB-28: Replace "SPEC section" in the test comments**
   - What: Write the section of the standard, or the requirement in the PRD, in place of "SPEC section" and "SPEC rule".
   - Why: The comments name an old plan that is not in the repos.
   - Owner: agent. Size: small. Depends on: nothing.
@@ -245,3 +243,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-30 | WEB-1, WEB-2, WEB-5, WEB-6, WEB-7, WEB-8, WEB-9, WEB-10, WEB-11, WEB-15, WEB-21, WEB-22, WEB-23 | Added scaffold files: draft types, notes and `it.todo` tests. No task is complete, and no behavior changed |
 | 2026-12-30 | WEB-1 | Done. The page names a project only for a contract in the review, and gives a caution for the same code in another contract. WEB-7 now includes this caution |
 | 2026-12-30 | WEB-29 | New task: the label editor selects a project for another contract with the same code |
+| 2026-12-30 | WEB-7, WEB-8, WEB-20, WEB-28, WEB-29 | Done. Showed draft status and label source in permission trees (WEB-7), used `labelSource` in the label editor dropdown (WEB-29), added `NetworkNote` and cleared results on network change (WEB-8), refused overly long inputs before secret scanning (WEB-20), and replaced "SPEC section" test comments (WEB-28) |

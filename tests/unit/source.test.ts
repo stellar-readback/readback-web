@@ -1,4 +1,4 @@
-// SPEC section 2 (rules 1, 4 and 6): rules that the source files must follow
+// PRD S4, S6, S7 and Constraints WEB-L1 to WEB-L6: rules that the source files must follow
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

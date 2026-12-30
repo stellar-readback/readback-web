@@ -15,9 +15,21 @@ export function Checker() {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
   const [fromUser, setFromUser] = useState(false);
+  const [prevNetwork, setPrevNetwork] = useState(network);
   const turn = useRef(0); // a slow answer must not replace a newer one
   const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+
+  if (prevNetwork !== network) {
+    setPrevNetwork(network);
+    setOutcome(null);
+    setExample(null);
+    setBusy(false);
+  }
+
+  useEffect(() => {
+    turn.current++;
+  }, [network]);
 
   const start = async (work: Promise<Outcome>): Promise<void> => {
     const mine = ++turn.current;
@@ -46,11 +58,12 @@ export function Checker() {
   };
 
   const edit = (value: string): void => {
-    if (classifyInput(value).kind === "secret") {
+    const { kind } = classifyInput(value);
+    if (kind === "secret" || kind === "too_long") {
       setText("");
       reset();
       setFromUser(true);
-      setOutcome({ ok: false, problem: "secret" });
+      setOutcome({ ok: false, problem: kind });
       return;
     }
     setText(value);

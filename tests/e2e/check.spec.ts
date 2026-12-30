@@ -1,4 +1,4 @@
-// SPEC section 2 (rules 2, 6 and 7) and section 7: the first page
+// PRD R12, R29, R30, R31, S3, S6, S7, S8: the first page
 import type { Page } from "@playwright/test";
 import { Keypair } from "@stellar/stellar-sdk";
 import {
@@ -33,8 +33,10 @@ test.describe("examples without a network", () => {
     await button(t.check.example.swap).click();
     await expect(page.getByTestId("sentence")).toHaveText(phrase("en", "Swap tokens", { "You pay": "100 XLM", "Min. received": "24 USDC" }));
     await expect(main.getByText(/January 1, 2027/).first()).toBeVisible();
-    await expect(main.getByText(t.result.draft)).toBeVisible();
-    await expect(main.getByText(t.result.labels("Soroswap router"))).toBeVisible();
+    await expect(main.getByRole("article").getByText(t.result.draft)).toBeVisible();
+    await expect(main.locator("ul.tree").getByText(t.result.draft)).toBeVisible();
+    await expect(main.getByRole("article").getByText(t.result.labels("Soroswap router"))).toBeVisible();
+    await expect(main.locator("ul.tree").getByText(t.result.labels("Soroswap router"))).toBeVisible();
     await expect(main.getByText(t.result.otherContract)).toHaveCount(0);
 
     await button(t.check.example.unknown).click();
@@ -333,5 +335,86 @@ test.describe("a secret is refused", () => {
     await page.locator("#input").pressSequentially(secret);
     await expect(page.locator("#input")).toHaveValue("");
     await expect(page.getByRole("alert").filter({ hasText: t.problems.secret })).toBeVisible();
+  });
+});
+
+test.describe("network indicator and switching (WEB-8)", () => {
+  test("shows the network in each result and clears the old result on network switch", async ({ page }) => {
+    await open(page);
+    const main = page.getByRole("region", { name: t.result.title });
+    await expect(main.getByText(t.result.network(t.networks.mainnet))).toBeVisible();
+
+    await read(page, envelope([invokeOp(send(USDC_SAC))]));
+    await expect(page.getByTestId("sentence")).toHaveText(sentence("25 USDC"));
+    await expect(main.getByText(t.result.network(t.networks.mainnet))).toBeVisible();
+
+    // Switching the network removes the old result from the page.
+    await page.getByLabel(t.network).selectOption("testnet");
+    await expect(main).toHaveCount(0);
+    await expect(page.getByTestId("sentence")).toHaveCount(0);
+
+    // A new reading on testnet shows testnet.
+    await read(page, envelope([paymentOp(BOB, "10000000")]));
+    await expect(main.getByText(t.result.network(t.networks.testnet))).toBeVisible();
+
+    // An example always shows mainnet, even while testnet is selected.
+    await page.getByRole("button", { name: t.check.example.transfer, exact: true }).click();
+    await expect(main.getByText(t.result.network(t.networks.mainnet))).toBeVisible();
+  });
+});
+
+test.describe("oversized input is refused quickly (WEB-20)", () => {
+  test("pasting more than 200,000 characters shows a clear problem quickly and sends nothing", async ({ page, net }) => {
+    await open(page);
+    const huge = "S".repeat(250_000);
+    const start = Date.now();
+    await page.locator("#input").fill(huge);
+    await expect(page.getByRole("alert").filter({ hasText: t.problems.too_long })).toBeVisible();
+    expect(Date.now() - start).toBeLessThan(3000);
+    await expect(page.locator("#input")).toHaveValue("");
+    expect(net.sent).toEqual([]);
+  });
+});
+
+test.describe("label status and source in the permission list (WEB-7)", () => {
+  test("nested permissions show draft status and project name only for a listed contract", async ({ page, net }) => {
+    const { hash, file: { review } } = labelFile("Soroswap pair token");
+    const [listed = ""] = review.contracts;
+    net.ledger.instance(listed, { wasm: hash });
+
+    const tree = invocationJson({
+      ...send(listed),
+      children: [send(TOKEN)],
+    });
+    await open(page);
+    await read(page, envelope([invokeOp(send(USDC_SAC), [authEntry(credentials.v2(ALICE), tree)])]));
+
+    const permissions = page.locator(".permissions");
+    const nodes = permissions.locator(".node");
+    await expect(nodes).toHaveCount(2);
+
+    const rootNode = nodes.nth(0);
+    await expect(rootNode.getByText(t.result.labels(review.name))).toBeVisible();
+    await expect(rootNode.getByText(t.result.draft)).toBeVisible();
+    await expect(rootNode.getByRole("link", { name: t.result.source })).toBeVisible();
+    await expect(rootNode.getByText(t.result.otherContract)).toHaveCount(0);
+
+    const childNode = nodes.nth(1);
+    await expect(childNode.getByText(t.result.otherContract)).toBeVisible();
+    await expect(childNode.getByText(t.result.labelsSameCode)).toBeVisible();
+    await expect(childNode.getByText(t.result.draft)).toBeVisible();
+    await expect(childNode).not.toContainText("Soroswap");
+    await expect(childNode.getByRole("link")).toHaveCount(0);
+  });
+
+  test("a standalone permission for an unlisted contract shows draft and same-code caution with no project name", async ({ page }) => {
+    await open(page);
+    await read(page, preimageWithAddress(ALICE, invocationJson(send(TOKEN)), 4242));
+    const permissions = page.locator(".permissions");
+    await expect(permissions.getByText(t.result.otherContract)).toBeVisible();
+    await expect(permissions.getByText(t.result.labelsSameCode)).toBeVisible();
+    await expect(permissions.getByText(t.result.draft)).toBeVisible();
+    await expect(permissions).not.toContainText("Soroswap");
+    await expect(permissions.getByRole("link")).toHaveCount(0);
   });
 });
