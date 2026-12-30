@@ -34,6 +34,8 @@ test.describe("examples without a network", () => {
     await expect(page.getByTestId("sentence")).toHaveText(phrase("en", "Swap tokens", { "You pay": "100 XLM", "Min. received": "24 USDC" }));
     await expect(main.getByText(/January 1, 2027/).first()).toBeVisible();
     await expect(main.getByText(t.result.draft)).toBeVisible();
+    await expect(main.getByText(t.result.labels("Soroswap router"))).toBeVisible();
+    await expect(main.getByText(t.result.otherContract)).toHaveCount(0);
 
     await button(t.check.example.unknown).click();
     await expect(main.getByText(t.result.notExplained, { exact: true })).toBeVisible();
@@ -94,6 +96,26 @@ test.describe("a pasted transaction", () => {
     await expect(strip.getByText(t.result.unverified("25 POOL"))).toBeVisible();
     await expect(strip.locator("details")).toHaveCount(0); // the mark is not in the full call
     await expect(strip.getByText(t.result.allKnown)).toHaveCount(0);
+  });
+
+  test("a project is named only for a contract in the review of its labels", async ({ page, net }) => {
+    const { hash, file: { review } } = labelFile("Soroswap pair token");
+    const [listed = ""] = review.contracts;
+    net.ledger.instance(listed, { wasm: hash });
+    const strip = page.locator(".strip");
+    await open(page);
+
+    await read(page, envelope([invokeOp(send(listed))]));
+    await expect(strip.getByText(t.result.labels(review.name))).toBeVisible();
+    await expect(strip.getByText(t.result.otherContract)).toHaveCount(0);
+
+    // TOKEN has the same code, but it is not in the review.
+    await read(page, envelope([invokeOp(send(TOKEN), [authEntry("source_account", invocationJson(send(TOKEN)))])]));
+    await expect(strip.getByText(t.result.otherContract)).toBeVisible();
+    await expect(strip.getByText(t.result.draft)).toBeVisible();
+    await expect(strip.getByText(t.result.allKnown)).toHaveCount(0);
+    await expect(strip.getByRole("link")).toHaveCount(0);
+    await expect(page.getByRole("region", { name: t.result.title })).not.toContainText("Soroswap");
   });
 
   test("an unverified name is also marked in the permission list", async ({ page }) => {

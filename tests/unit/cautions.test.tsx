@@ -4,7 +4,9 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import type { AuthEntryView, InvocationView } from "stellar-readback";
 import { afterEach, describe, expect, it } from "vitest";
 import { Permissions, Strip } from "../../components/Call.tsx";
-import { MESSAGES } from "../../lib/messages.ts";
+import type { Review } from "../../lib/labels.ts";
+import { type Locale, MESSAGES } from "../../lib/messages.ts";
+import { change } from "../../lib/settings.ts";
 
 afterEach(cleanup);
 const t = MESSAGES.en.result;
@@ -49,6 +51,44 @@ describe("near the sentence", () => {
     render(<Strip view={{ contract: CONTRACT, functionName: "x", raw: [], described: false, reason: "no_descriptor", reasonText: "" }} />);
     expect(visible()).toContain(t.notExplained);
     expect(visible()).toContain(t.unexplained);
+  });
+});
+
+describe("the source of the labels", () => {
+  const review = (contracts: string[], status: Review["status"] = "draft"): Review =>
+    ({ name: "Example project", contracts, status, source: { url: "https://example.com/source", evidence: { note: "" } } });
+  const OTHER = `C${"B".repeat(55)}`;
+
+  it("a contract in the review: the name, the link and the draft note", () => {
+    render(<Strip view={view()} review={review([OTHER, CONTRACT])} />);
+    expect(visible()).toContain(t.labels("Example project"));
+    expect(visible()).toContain(t.draft);
+    expect(screen.getByRole("link", { name: t.source }).getAttribute("href")).toBe("https://example.com/source");
+    expect(visible()).toContain(t.allKnown);
+    expect(visible()).not.toContain(t.otherContract);
+  });
+
+  it.each<[Locale]>([["en"], ["es"], ["fr"]])("the same code in another contract: a caution, no name and no link, in %s", (locale) => {
+    change({ locale });
+    try {
+      const own = MESSAGES[locale].result;
+      render(<Strip view={view()} review={review([OTHER])} />);
+      expect(visible()).toContain(own.otherContract);
+      expect(visible()).toContain(own.labelsSameCode);
+      expect(visible()).toContain(own.draft);
+      expect(visible()).not.toContain(own.allKnown);
+      expect(document.body.innerHTML).not.toContain("Example project");
+      expect(document.body.innerHTML).not.toContain("example.com");
+      expect(screen.queryByRole("link")).toBeNull();
+    } finally {
+      change({ locale: "en" });
+    }
+  });
+
+  it("reviewed labels for another contract keep the caution, with no draft note", () => {
+    render(<Strip view={view()} review={review([OTHER], "reviewed")} />);
+    expect(visible()).toContain(t.otherContract);
+    expect(visible()).not.toContain(t.draft);
   });
 });
 

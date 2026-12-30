@@ -20,6 +20,8 @@ describe("a secret key is refused", () => {
     ["in groups of 4", secret.replace(/(.{4})/g, "$1 ")],
     ["on two lines", `${secret.slice(0, 28)}\n${secret.slice(28)}`],
     ["in a sentence", `my key is ${secret} please help`],
+    ["divided by /", `${secret.slice(0, 28)}/${secret.slice(28)}`],
+    ["divided by +", `${secret.slice(0, 28)}+${secret.slice(28)}`],
     ["after a colon", `secret:${secret}`],
     ["in quotation marks", `"${secret}"`],
     ["after a public key", `${ALICE} ${secret}`],

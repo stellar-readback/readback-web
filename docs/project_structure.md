@@ -50,6 +50,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── reader.ts              Joins core, the RPC server and the labels
 │   ├── present.ts             Cautions, short addresses, translated values
 │   ├── draft.ts               Logic and sample values of the editor
+│   ├── label-source.ts        What a review permits the page to say about a contract
 │   ├── labels.ts              Access to data/labels.json
 │   ├── examples.ts            Access to data/examples.json
 │   ├── messages.ts            All text of the page in three languages
@@ -57,7 +58,6 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── settings.ts            Language and network, in browser storage
 │   ├── facts.ts               Scaffold: facts about extreme values
 │   ├── interfaces.ts          Scaffold: contract interfaces for the editor only
-│   ├── label-source.ts        Scaffold: what a review permits us to say
 │   └── payer.ts               Scaffold: the account that approves, and the source
 ├── next.config.ts             Security policy and headers
 ├── package.json
@@ -116,14 +116,14 @@ Use these steps to start such a task:
 
 | Path | Task | State |
 |---|---|---|
-| `lib/label-source.ts` | WEB-1, WEB-7 | scaffold |
 | `lib/payer.ts` | WEB-5 | scaffold |
 | `lib/interfaces.ts` | WEB-22 | scaffold |
 | `lib/facts.ts` | WEB-23 | scaffold |
 | `components/NetworkNote.tsx` | WEB-8 | scaffold |
 | `components/Conditions.tsx` | WEB-10 | scaffold |
 | `components/ClassicOperation.tsx` | WEB-11 | scaffold |
-| `tests/unit/label-source.test.ts`, `payer.test.ts`, `interfaces.test.ts`, `facts.test.ts`, `network-note.test.tsx`, `conditions.test.tsx`, `classic-operation.test.tsx` | The task of the file with the same name | scaffold |
+| `tests/unit/label-source.test.ts`: only the lines for the permission list | WEB-7 | scaffold |
+| `tests/unit/payer.test.ts`, `interfaces.test.ts`, `facts.test.ts`, `network-note.test.tsx`, `conditions.test.tsx`, `classic-operation.test.tsx` | The task of the file with the same name | scaffold |
 | `tests/e2e/README.md` | WEB-2, WEB-6, WEB-8, WEB-9, WEB-10, WEB-11, WEB-15, WEB-21 | scaffold |
 
 ### Tasks with no new file
@@ -134,6 +134,7 @@ These tasks change files that exist, so there is no scaffold for them.
 |---|---|
 | WEB-2 | `lib/reader.ts`, `components/Checker.tsx`, `components/Result.tsx` |
 | WEB-3, WEB-4, WEB-6, WEB-9, WEB-13 | `lib/present.ts`, `components/Call.tsx`, `lib/messages.ts` |
+| WEB-7 | `components/Call.tsx`, with `lib/label-source.ts` |
 | WEB-12 | `components/Call.tsx` |
 | WEB-15 | `playwright.config.ts`, `.github/workflows/ci.yml` |
 | WEB-16 | `.github/workflows/ci.yml`, `tests/integration/labels.test.ts` |

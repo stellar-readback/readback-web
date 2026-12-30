@@ -26,7 +26,7 @@ export interface Messages {
     omitted: (n: number) => string; unshown: (n: number) => string; unverified: (names: string) => string; unscaled: string;
     otherIssuer: (code: string, domain: string) => string; issuer: (domain: string) => string; issuedBy: string;
     unexplained: string; checkNetwork: string; danger: string; operation: Record<string, string>; otherOperation: string; upload: string;
-    labels: (name: string) => string; draft: string; source: string;
+    labels: (name: string) => string; labelsSameCode: string; otherContract: string; draft: string; source: string;
     permissions: string; permissionsLead: string; noPermissions: string; by: string; unnamed: string; below: string;
     creation: string; expires: (ledger: number) => string; oldType: string;
     raw: string; rawLead: string; noArguments: string; caution: string;
@@ -96,7 +96,10 @@ const en: Messages = {
       manageSellOffer: "An offer to sell", manageBuyOffer: "An offer to buy", restoreFootprint: "Restore old contract data", extendFootprintTtl: "Keep contract data for longer",
     },
     otherOperation: "An operation of the type", upload: "Upload or create a contract",
-    labels: (name) => `Labels: ${name}.`, draft: "Draft. No person has reviewed them.", source: "Source code",
+    labels: (name) => `Labels: ${name}.`,
+    labelsSameCode: "Labels: from another contract with the same code.",
+    otherContract: "This explanation was written for another contract with the same code. The contract in this call can have a different owner and different settings.",
+    draft: "Draft. No person has reviewed them.", source: "Source code",
     permissions: "What you give permission for", permissionsLead: "A signature approves this list. A contract can use a permission only for the calls shown here.",
     noPermissions: "This step asks for no contract permission.",
     by: "Permission from", unnamed: "an account that this text does not name", below: "This also permits:",
@@ -189,7 +192,10 @@ const es: Messages = {
       manageSellOffer: "Una oferta de venta", manageBuyOffer: "Una oferta de compra", restoreFootprint: "Restaurar datos antiguos de un contrato", extendFootprintTtl: "Conservar más tiempo los datos de un contrato",
     },
     otherOperation: "Una operación del tipo", upload: "Subir o crear un contrato",
-    labels: (name) => `Etiquetas: ${name}.`, draft: "Borrador. Ninguna persona las ha revisado.", source: "Código fuente",
+    labels: (name) => `Etiquetas: ${name}.`,
+    labelsSameCode: "Etiquetas: de otro contrato con el mismo código.",
+    otherContract: "Esta explicación se escribió para otro contrato con el mismo código. El contrato de esta llamada puede tener otro dueño y otra configuración.",
+    draft: "Borrador. Ninguna persona las ha revisado.", source: "Código fuente",
     permissions: "Lo que permites", permissionsLead: "Una firma aprueba esta lista. Un contrato solo puede usar un permiso para las llamadas que se muestran aquí.",
     noPermissions: "Este paso no pide permiso para ningún contrato.",
     by: "Permiso de", unnamed: "una cuenta que este texto no nombra", below: "Esto también permite:",
@@ -282,7 +288,10 @@ const fr: Messages = {
       manageSellOffer: "Une offre de vente", manageBuyOffer: "Une offre d’achat", restoreFootprint: "Restaurer d’anciennes données de contrat", extendFootprintTtl: "Garder plus longtemps des données de contrat",
     },
     otherOperation: "Une opération du type", upload: "Envoyer ou créer un contrat",
-    labels: (name) => `Étiquettes : ${name}.`, draft: "Brouillon. Personne ne les a relues.", source: "Code source",
+    labels: (name) => `Étiquettes : ${name}.`,
+    labelsSameCode: "Étiquettes : d’un autre contrat avec le même code.",
+    otherContract: "Cette explication a été écrite pour un autre contrat qui a le même code. Le contrat de cet appel peut avoir un autre propriétaire et d’autres réglages.",
+    draft: "Brouillon. Personne ne les a relues.", source: "Code source",
     permissions: "Ce que vous autorisez", permissionsLead: "Une signature approuve cette liste. Un contrat peut utiliser une permission seulement pour les appels affichés ici.",
     noPermissions: "Cette étape ne demande aucune permission de contrat.",
     by: "Permission de", unnamed: "un compte que ce texte ne nomme pas", below: "Cela autorise aussi :",

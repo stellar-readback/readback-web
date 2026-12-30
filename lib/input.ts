@@ -18,14 +18,14 @@ function hasSeedPhrase(text: string): boolean {
 }
 
 /**
- * True when the text is a secret key, or has one inside it. Spaces do not hide a key.
+ * True when the text is a secret key, or has one inside it. Spaces and signs such as / do not hide a key.
  * A transaction can have the same letters by chance, so a key inside longer text must also have a correct checksum.
  */
 function hasSecretKey(text: string): boolean {
   const joined = text.replace(/[^A-Za-z0-9+/=]/g, "");
   if (/^(?:S[A-Z2-7]{55}|s[a-z2-7]{55})$/.test(joined)) return true;
   // The look-ahead also finds keys that start inside a different match.
-  return [...joined.matchAll(/(?=(S[A-Z2-7]{55}|s[a-z2-7]{55}))/g)]
+  return [...text.replace(/[^A-Za-z0-9]/g, "").matchAll(/(?=(S[A-Z2-7]{55}|s[a-z2-7]{55}))/g)]
     .some(([, key = ""]) => StrKey.isValidEd25519SecretSeed(key.toUpperCase()));
 }
 

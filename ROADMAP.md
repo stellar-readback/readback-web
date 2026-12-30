@@ -18,7 +18,7 @@ If a task belongs to a different repo, add it to the roadmap of that repo.
 
 ## Status
 
-Tasks of this repo: 0 done / 28 total. M0 is not in the count.
+Tasks of this repo: 1 done / 29 total. M0 is not in the count.
 
 ## M0: Done
 
@@ -31,12 +31,11 @@ Tasks of this repo: 0 done / 28 total. M0 is not in the count.
 
 A result must not hide a value, and an error must not look like a fact. This comes before new functions.
 
-- [ ] **WEB-1: Name a project only for the contracts in its review**
+- [x] **WEB-1: Name a project only for the contracts in its review**
   - What: Show the name of the label file only if the contract ID is in the `contracts` list of its review. If not, say that the labels are for the same code in another contract.
   - Why: A label file is for the code. More than one contract can have the same code, with a different owner and different settings. See [E5](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
   - Owner: agent, after a person agrees. Size: small. Depends on: nothing.
   - Done when: Tests cover a contract in the list and one that is not in the list, in the main call. The text is in three languages.
-  - Scaffold: `lib/label-source.ts`, `tests/unit/label-source.test.ts`
 
 - [ ] **WEB-2: Show the raw call after a network error**
   - What: Show the raw call from the text, and the network error beside it.
@@ -72,11 +71,17 @@ A result must not hide a value, and an error must not look like a fact. This com
   - Scaffold: `tests/e2e/README.md`
 
 - [ ] **WEB-7: Show the status and the source of the labels in the permission list**
-  - What: Show "draft" for each described call in the permission list. Use the same rule for the name of the project as for the main call.
+  - What: Show "draft" for each described call in the permission list. Use the same rule for the name of the project as for the main call, and show the same caution for another contract with the same code.
   - Why: The page shows it for the main call only. See [E11](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [R28](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements).
   - Owner: agent. Size: small. Depends on: WEB-1.
   - Done when: Tests cover a permission below a call and a permission that is signed alone.
-  - Scaffold: `lib/label-source.ts`, `tests/unit/label-source.test.ts`
+  - Scaffold: the `it.todo` lines in `tests/unit/label-source.test.ts`. Use `labelSource` in `lib/label-source.ts`.
+
+- [ ] **WEB-29: Do not name a project for another contract in the label editor**
+  - What: When a person loads a contract that is not in the review, do not select the name of the project in the list. Use `labelSource`.
+  - Why: The list "Contract with a label file" selects the project for each contract with the same code. See [E5](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
+  - Owner: agent. Size: small. Depends on: WEB-1.
+  - Done when: A test loads an unlisted contract with labelled code, and the name of the project is not selected.
 
 - [ ] **WEB-8: Show the network in each result**
   - What: Show the name of the network in the result. Remove the result when the person changes the network.
@@ -238,3 +243,5 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 |---|---|---|
 | 2026-12-30 | None | Made this file |
 | 2026-12-30 | WEB-1, WEB-2, WEB-5, WEB-6, WEB-7, WEB-8, WEB-9, WEB-10, WEB-11, WEB-15, WEB-21, WEB-22, WEB-23 | Added scaffold files: draft types, notes and `it.todo` tests. No task is complete, and no behavior changed |
+| 2026-12-30 | WEB-1 | Done. The page names a project only for a contract in the review, and gives a caution for the same code in another contract. WEB-7 now includes this caution |
+| 2026-12-30 | WEB-29 | New task: the label editor selects a project for another contract with the same code |

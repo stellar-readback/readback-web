@@ -1,4 +1,5 @@
 import { type InvocationView, type Line, type PhrasePack, sentenceParts } from "stellar-readback";
+import type { LabelSource } from "./label-source.ts";
 import { sameCode, tokenForAsset } from "./labels.ts";
 import type { Messages } from "./messages.ts";
 
@@ -39,9 +40,10 @@ export function sentence(view: InvocationView, pack: PhrasePack): string {
 }
 
 /** What a reader must know because the labels do not say it. */
-export function gaps(view: InvocationView, t: Messages, pack: PhrasePack): string[] {
+export function gaps(view: InvocationView, t: Messages, pack: PhrasePack, source?: LabelSource): string[] {
   if (!view.described) return [t.result.unexplained, ...(view.reason === "contract_unresolved" ? [t.result.checkNetwork] : [])];
   const found: string[] = [];
+  if (source?.kind === "same_code") found.push(t.result.otherContract);
   if (view.unshownItems !== undefined) found.push(t.result.unshown(view.unshownItems));
   for (const line of view.fields) {
     const issued = issuedAmount(line);

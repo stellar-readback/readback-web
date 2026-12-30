@@ -57,6 +57,7 @@ npm run test:e2e
 | Kind of the pasted text, secrets | `lib/input.ts` |
 | Reading with core, network errors | `lib/reader.ts` |
 | Cautions, short addresses, values in a language | `lib/present.ts` |
+| Name of the project, source of the labels | `lib/label-source.ts` |
 | Logic of the label editor | `lib/draft.ts` |
 | All text of the page | `lib/messages.ts` |
 | RPC servers | `lib/networks.ts`. The security policy in `next.config.ts` uses this list |

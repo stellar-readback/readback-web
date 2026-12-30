@@ -1,4 +1,5 @@
 import type { AuthEntryView, AuthNodeView, InvocationView, Line } from "stellar-readback";
+import { type LabelSource, labelSource } from "@/lib/label-source";
 import type { Review } from "@/lib/labels";
 import { gaps, issuedAmount, labelText, sentence, valueText } from "@/lib/present";
 import { useSettings } from "@/lib/settings";
@@ -52,8 +53,12 @@ export function Raw({ view, open = false }: { view: Pick<InvocationView, "raw"> 
   );
 }
 
-function Labels({ review }: { review: Review }) {
+function Origin({ source }: { source: LabelSource }) {
   const { t } = useSettings();
+  if (source.kind === "same_code") {
+    return <p className="origin">{t.result.labelsSameCode} {source.status === "draft" && t.result.draft}</p>;
+  }
+  const { review } = source;
   return (
     <p className="origin">
       {t.result.labels(review.name)} {review.status === "draft" && t.result.draft}{" "}
@@ -64,7 +69,8 @@ function Labels({ review }: { review: Review }) {
 
 export function Strip({ view, step, review }: { view: InvocationView; step?: string; review?: Review }) {
   const { t, pack } = useSettings();
-  const unknown = gaps(view, t, pack);
+  const source = view.described && review ? labelSource(view.contract, review) : undefined;
+  const unknown = gaps(view, t, pack, source);
   return (
     <article className="strip" data-described={view.described}>
       <div className="holder">
@@ -77,7 +83,7 @@ export function Strip({ view, step, review }: { view: InvocationView; step?: str
         <section className="gaps">
           <h3>{t.result.unknownTitle}</h3>
           {unknown.length === 0 ? <p>{t.result.allKnown}</p> : <ul>{unknown.map((text) => <li key={text}>{text}</li>)}</ul>}
-          {view.described && review && <Labels review={review} />}
+          {source && <Origin source={source} />}
         </section>
       </div>
     </article>
