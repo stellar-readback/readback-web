@@ -1,4 +1,4 @@
-import type { AuthEntryView, AuthNodeView, InvocationView, Line } from "stellar-readback";
+import type { AuthEntryView, AuthNodeView, DelegateView, InvocationView, Line } from "stellar-readback";
 import { type LabelSource, labelSource } from "@/lib/label-source";
 import type { Review } from "@/lib/labels";
 import { gaps, issuedAmount, labelText, sentence, valueText } from "@/lib/present";
@@ -124,6 +124,21 @@ function Node({ node, sources }: { node: AuthNodeView; sources?: ReadonlyMap<str
   );
 }
 
+function Delegates({ delegates }: { delegates: DelegateView[] }) {
+  const { t } = useSettings();
+  if (delegates.length === 0) return null;
+  return (
+    <ul className="delegates">
+      {delegates.map((delegate, index) => (
+        <li key={index}>
+          <p>{t.result.delegates} <code>{delegate.address}</code></p>
+          {delegate.delegates.length > 0 && <Delegates delegates={delegate.delegates} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Permissions({ entries, sources }: { entries: AuthEntryView[]; sources?: ReadonlyMap<string, Review> }) {
   const { t } = useSettings();
   return (
@@ -133,6 +148,7 @@ export function Permissions({ entries, sources }: { entries: AuthEntryView[]; so
       {entries.map((entry, index) => (
         <div key={index} className="entry">
           <p>{t.result.by} {entry.authorizer ? <code>{entry.authorizer}</code> : t.result.unnamed}</p>
+          {entry.delegates && entry.delegates.length > 0 && <Delegates delegates={entry.delegates} />}
           {entry.expirationLedger !== null && <p>{t.result.expires(entry.expirationLedger)}</p>}
           {entry.addressNotSigned && <p>{t.result.oldType}</p>}
           <ul className="tree"><Node node={entry.root} sources={sources} /></ul>

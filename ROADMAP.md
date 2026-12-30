@@ -18,7 +18,7 @@ If a task belongs to a different repo, add it to the roadmap of that repo.
 
 ## Status
 
-Tasks of this repo: 12 done / 29 total. M0 is not in the count.
+Tasks of this repo: 16 done / 29 total. M0 is not in the count.
 
 ## M0: Done
 
@@ -95,27 +95,25 @@ A result must not hide a value, and an error must not look like a fact. This com
 
 A person must see all parts of the transaction before they sign.
 
-- [ ] **WEB-10: Show the fee, the memo and the time limits**
+- [x] **WEB-10: Show the fee, the memo and the time limits**
   - What: Show them near the sentence, in three languages. Say it clearly when a transaction has no memo.
   - Why: A wrong memo or a large fee can cost money, and the page does not show them. See [E1](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
   - Owner: agent. Size: medium. Depends on: [CORE-14](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m2-complete-reading).
   - Done when: Browser tests cover a memo, a fee-bump transaction and a transaction with no time limit, at 320 px too.
-  - Scaffold: `components/Conditions.tsx`, `tests/unit/conditions.test.tsx`, `tests/e2e/README.md`
 
-- [ ] **WEB-11: Show the explanation of classic operations**
+- [x] **WEB-11: Show the explanation of classic operations**
   - What: Show the new explanation of core for payments, new accounts, trustlines, settings and merges. Keep the caution for operations that can give away an account.
   - Why: The page shows only a name and the raw contents. See [R14](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements), [R15](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements).
   - Owner: agent. Size: medium. Depends on: [CORE-15](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m2-complete-reading), [CORE-16](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m2-complete-reading).
   - Done when: A browser test for each operation shows a sentence with the accounts, the asset and the amount.
-  - Scaffold: `components/ClassicOperation.tsx`, `tests/unit/classic-operation.test.tsx`, `tests/e2e/README.md`
 
-- [ ] **WEB-12: Show the delegate accounts of a permission**
+- [x] **WEB-12: Show the delegate accounts of a permission**
   - What: Show each delegate below the main account.
   - Why: They are not in the result now. See [E12](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [R7](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements).
   - Owner: agent. Size: small. Depends on: [CORE-17](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m2-complete-reading).
   - Done when: A test with two delegates shows both addresses.
 
-- [ ] **WEB-13: Show the first field beside a title with no sentence**
+- [x] **WEB-13: Show the first field beside a title with no sentence**
   - What: Use the solution from the task in `readback-labels`.
   - Why: Different actions have the same title. See [E10](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss), [R16](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements).
   - Owner: agent. Size: small. Depends on: [LABELS-2](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md#m2-complete-reading).
@@ -241,3 +239,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-30 | WEB-29 | New task: the label editor selects a project for another contract with the same code |
 | 2026-12-30 | WEB-7, WEB-8, WEB-20, WEB-28, WEB-29 | Done. Showed draft status and label source in permission trees (WEB-7), used `labelSource` in the label editor dropdown (WEB-29), added `NetworkNote` and cleared results on network change (WEB-8), refused overly long inputs before secret scanning (WEB-20), and replaced "SPEC section" test comments (WEB-28) |
 | 2026-12-30 | WEB-2..6, WEB-9 | Done. Kept raw call visible alongside network error alert on RPC failure (WEB-2), showed token/label source failure messages in 3 languages (WEB-3), counted hidden members and excluded out-of-bounds list fields from omitted counts (WEB-4), added different-payer caution via `lib/payer.ts` (WEB-5), kept unverified token marks and unknown Stellar issuers in sentences (WEB-6), and displayed the asset in both sentence and visible fields for `Add trustline` (WEB-9) |
+| 2026-12-30 | WEB-10..13 | Done. Added `components/Conditions.tsx` showing fee, fee-bump payer/inner fee, memo, time/ledger/sequence limits and extra signers in 3 languages (WEB-10), added `components/ClassicOperation.tsx` for explained classic operations with account-control/merge cautions and collapsible raw details (WEB-11), rendered recursive permission delegates in `components/Call.tsx` (WEB-12), and verified synced `LABELS-2` intent sentences distinguish lending pool actions (WEB-13) |

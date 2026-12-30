@@ -89,6 +89,12 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 0
 .result, .steps, .steps > li { display: grid; gap: 1rem; min-width: 0; }
 .steps { gap: 3rem; }
 .account { color: var(--soft); font-size: 0.875rem; }
+.conditions { background: var(--well); border: 1px solid var(--line); padding: 0.75rem 1rem; min-width: 0; }
+.conditions .lines { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.conditions .lines > div { flex: 1 1 12rem; min-width: 0; }
+.conditions .lines > .wide { flex-basis: 100%; }
+.conditions ul { display: grid; gap: 0.25rem; }
+.delegates { display: grid; gap: 0.25rem; padding-left: clamp(0.75rem, 3vw, 1.5rem); }
 
 .strip { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); background: var(--paper); --holder: var(--blue); }
 .strip[data-described="false"] { --holder: var(--amber); }

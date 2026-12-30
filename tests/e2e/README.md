@@ -6,7 +6,5 @@ The spec files in this folder are real tests. This file lists only the cases tha
 
 | Task | Case | File |
 |---|---|---|
-| WEB-10 | A memo, a fee-bump transaction and no time limit, at 320 px too | `conditions.spec.ts`, new |
-| WEB-11 | A sentence for each classic operation | `operations.spec.ts`, new |
 | WEB-15 | The current tests in Firefox and WebKit | `playwright.config.ts`: two new projects, no new spec file |
 | WEB-21 | Cancel a slow reading: no request starts after that, and the text stays | `cancel.spec.ts`, new |
