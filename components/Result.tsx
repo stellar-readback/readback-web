@@ -2,6 +2,7 @@ import type { OperationView } from "stellar-readback";
 import type { Reading } from "@/lib/reader";
 import { useSettings } from "@/lib/settings";
 import { Permissions, Raw, Strip } from "./Call";
+import { NetworkNote } from "./NetworkNote";
 
 /** Operations that can give away an account. */
 const DANGER = new Set(["accountMerge", "setOptions"]);
@@ -27,9 +28,10 @@ function OtherOperation({ operation, step }: { operation: OperationView; step?: 
 
 export function Result({ reading }: { reading: Reading }) {
   const { t } = useSettings();
-  const { transaction, entry, past, sources } = reading;
+  const { transaction, entry, past, network, sources } = reading;
   return (
     <div className="result">
+      {network && <NetworkNote network={network} />}
       {past && <p className={past.successful ? "notice" : "notice failed"}>{past.successful ? t.result.done(past.ledger) : t.result.failed(past.ledger)}</p>}
       {transaction && (
         <>
@@ -45,7 +47,7 @@ export function Result({ reading }: { reading: Reading }) {
                     ? <Strip view={invocation} step={step} review={sources.get(invocation.contract)} />
                     : <OtherOperation operation={operation} step={step} />}
                   {operation.source !== null && <p className="account">{t.result.from} <code>{operation.source}</code></p>}
-                  {(invocation || operation.auth.length > 0) && <Permissions entries={operation.auth} />}
+                  {(invocation || operation.auth.length > 0) && <Permissions entries={operation.auth} sources={sources} />}
                   {invocation
                     ? <Raw view={invocation} open={!invocation.described} />
                     : <Raw view={{ raw: operation.raw ?? [] }} open />}
@@ -55,7 +57,7 @@ export function Result({ reading }: { reading: Reading }) {
           </ol>
         </>
       )}
-      {entry && <Permissions entries={[entry]} />}
+      {entry && <Permissions entries={[entry]} sources={sources} />}
     </div>
   );
 }

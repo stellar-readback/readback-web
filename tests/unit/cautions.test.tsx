@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// SPEC section 2 (rule 2) and section 7: say clearly what is not known, near the sentence and in the permission list
+// PRD R5, R9, R11, S3: say clearly what is not known, near the sentence and in the permission list
 import { cleanup, render, screen, within } from "@testing-library/react";
 import type { AuthEntryView, InvocationView } from "stellar-readback";
 import { afterEach, describe, expect, it } from "vitest";

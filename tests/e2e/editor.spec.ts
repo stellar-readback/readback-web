@@ -1,6 +1,6 @@
-// SPEC section 7: /editor and /learn
+// PRD R23: /editor and /learn
 import { readFileSync } from "node:fs";
-import { contract, fnSpec } from "../../../readback-core/tests/helpers/build.ts";
+import { contract, fnSpec, TOKEN } from "../../../readback-core/tests/helpers/build.ts";
 import { wasmWithSpec } from "../../../readback-core/tests/helpers/fake-ledger.ts";
 import { MESSAGES } from "../../lib/messages.ts";
 import { expect, labelFile, test } from "../helpers/page.ts";
@@ -61,4 +61,24 @@ test("the learn page uses no network and links to the check page", async ({ page
   await page.getByRole("link", { name: learn.cta }).click();
   await expect(page.locator("#input")).toBeVisible();
   expect(net.sent).toEqual([]);
+});
+
+test("loading an unlisted contract with the same Wasm hash leaves the project dropdown unselected (WEB-29)", async ({ page, net }) => {
+  const { hash, file: { review } } = labelFile("Soroswap pair token");
+  const [listed = ""] = review.contracts;
+  net.ledger.instance(listed, { wasm: hash });
+
+  await page.goto("/editor");
+  const choose = page.getByLabel(e.choose);
+
+  // TOKEN has the same Wasm hash as Soroswap pair token, but is not in its review.contracts list.
+  await page.getByLabel(e.own).fill(TOKEN);
+  await page.getByRole("button", { name: e.load, exact: true }).click();
+  await expect(page.locator(".outcome pre")).toContainText(hash);
+  await expect(choose).toHaveValue("");
+
+  // A contract listed in the review selects the project name.
+  await page.getByLabel(e.own).fill(listed);
+  await page.getByRole("button", { name: e.load, exact: true }).click();
+  await expect(choose).toHaveValue(hash);
 });

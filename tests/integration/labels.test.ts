@@ -74,7 +74,7 @@ describe.each(Object.keys(LOCALES) as (keyof typeof LOCALES)[])("the messages in
     expect(shape(MESSAGES[locale])).toEqual(shape(MESSAGES.en));
     if (locale !== "en") expect(MESSAGES[locale].unreviewed).not.toBe("");
   });
-  it("do not say that something is safe, trusted or a verified contract (SPEC section 2)", () => {
+  it("do not say that something is safe, trusted or a verified contract (PRD S1)", () => {
     const found = texts(MESSAGES[locale]).filter((text) => /\bsafe(ly)?\b|\btrusted\b|verified contract|(?<!\p{L})(segur[oa]s?|confiables?|sûre?s?|fiables?)(?!\p{L})/iu.test(text));
     expect(found).toEqual([]);
   });

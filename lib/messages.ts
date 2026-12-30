@@ -20,6 +20,7 @@ export interface Messages {
   problems: Record<Problem, string>;
   result: {
     title: string; explained: string; notExplained: string; step: (n: number, all: number) => string;
+    network: (name: string) => string;
     failed: (ledger: number) => string; done: (ledger: number) => string;
     from: string; feeFrom: string; details: string; contract: string; asset: string; function: string;
     unknownTitle: string; allKnown: string;
@@ -67,6 +68,7 @@ const en: Messages = {
     empty: "Paste a transaction first.",
     secret: "That looked like a secret key or recovery words, so the field is now empty. Nothing was sent. If you pasted it on another site too, move your funds to a new account.",
     hash: "Is this a transaction hash? A private key can look the same. A hash is public, but a private key is secret and must never be sent. Nothing was sent yet. If you agree, the hash goes to the network server.",
+    too_long: "This text is too long to be a Stellar transaction. Nothing was sent. Check that you copied only one transaction.",
     unknown: "This is not a transaction that Readback knows. In your wallet, look for “Copy XDR” or “Transaction details”, and copy the full text.",
     not_found: "The network server does not have this hash. It keeps only some days of history. Also check that the network at the top is correct.",
     network: "The network server did not answer, so the call cannot be explained. This says nothing about the transaction itself. Try again in a minute.",
@@ -76,6 +78,7 @@ const en: Messages = {
   result: {
     title: "What this transaction does", explained: "Explained", notExplained: "Not explained",
     step: (n, all) => `Step ${n} of ${all}`,
+    network: (name) => `Network: ${name}`,
     failed: (ledger) => `This transaction failed in ledger ${ledger}. It did not do what is shown here. Only the fee was paid.`,
     done: (ledger) => `This transaction already ran, in ledger ${ledger}. It cannot be stopped.`,
     from: "Account", feeFrom: "Fee paid by", details: "Details", contract: "Contract", asset: "Asset", function: "Function",
@@ -163,6 +166,7 @@ const es: Messages = {
     empty: "Primero pega una transacción.",
     secret: "Eso parecía una clave secreta o palabras de recuperación, así que el campo ahora está vacío. No se envió nada. Si también lo pegaste en otro sitio, mueve tus fondos a una cuenta nueva.",
     hash: "¿Es esto el hash de una transacción? Una clave privada puede tener el mismo aspecto. Un hash es público, pero una clave privada es secreta y nunca se debe enviar. Todavía no se envió nada. Si aceptas, el hash va al servidor de la red.",
+    too_long: "Este texto es demasiado largo para ser una transacción de Stellar. No se envió nada. Comprueba que copiaste solo una transacción.",
     unknown: "Esto no es una transacción que Readback conozca. En tu billetera, busca “Copiar XDR” o “Detalles de la transacción” y copia el texto completo.",
     not_found: "El servidor de la red no tiene este hash. Solo guarda algunos días de historial. Comprueba también que la red de arriba sea la correcta.",
     network: "El servidor de la red no respondió, así que la llamada no se puede explicar. Esto no dice nada sobre la transacción en sí. Inténtalo de nuevo en un minuto.",
@@ -172,6 +176,7 @@ const es: Messages = {
   result: {
     title: "Lo que hace esta transacción", explained: "Con explicación", notExplained: "Sin explicación",
     step: (n, all) => `Paso ${n} de ${all}`,
+    network: (name) => `Red: ${name}`,
     failed: (ledger) => `Esta transacción falló en el ledger ${ledger}. No hizo lo que se muestra aquí. Solo se pagó la comisión.`,
     done: (ledger) => `Esta transacción ya se ejecutó, en el ledger ${ledger}. No se puede detener.`,
     from: "Cuenta", feeFrom: "Paga la comisión", details: "Detalles", contract: "Contrato", asset: "Activo", function: "Función",
@@ -259,6 +264,7 @@ const fr: Messages = {
     empty: "Collez d’abord une transaction.",
     secret: "Ce texte ressemblait à une clé secrète ou à des mots de récupération, donc le champ est maintenant vide. Rien n’a été envoyé. Si vous l’avez aussi collé sur un autre site, déplacez vos fonds vers un nouveau compte.",
     hash: "Est-ce le hash d’une transaction ? Une clé privée peut avoir la même apparence. Un hash est public, mais une clé privée est secrète et ne doit jamais être envoyée. Rien n’a encore été envoyé. Si vous acceptez, le hash va au serveur du réseau.",
+    too_long: "Ce texte est trop long pour être une transaction Stellar. Rien n’a été envoyé. Vérifiez que vous n’avez copié qu’une seule transaction.",
     unknown: "Readback ne reconnaît pas de transaction dans ce texte. Dans votre portefeuille, cherchez « Copier XDR » ou « Détails de la transaction », et copiez tout le texte.",
     not_found: "Le serveur du réseau n’a pas ce hash. Il garde seulement quelques jours d’historique. Vérifiez aussi que le réseau choisi en haut est le bon.",
     network: "Le serveur du réseau n’a pas répondu, donc l’appel ne peut pas être expliqué. Cela ne dit rien sur la transaction elle-même. Réessayez dans une minute.",
@@ -268,6 +274,7 @@ const fr: Messages = {
   result: {
     title: "Ce que fait cette transaction", explained: "Expliqué", notExplained: "Non expliqué",
     step: (n, all) => `Étape ${n} sur ${all}`,
+    network: (name) => `Réseau : ${name}`,
     failed: (ledger) => `Cette transaction a échoué dans le ledger ${ledger}. Elle n’a pas fait ce qui est affiché ici. Seuls les frais ont été payés.`,
     done: (ledger) => `Cette transaction a déjà été exécutée, dans le ledger ${ledger}. Elle ne peut pas être arrêtée.`,
     from: "Compte", feeFrom: "Frais payés par", details: "Détails", contract: "Contrat", asset: "Actif", function: "Fonction",

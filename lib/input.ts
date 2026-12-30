@@ -1,7 +1,10 @@
 import { StrKey } from "@stellar/stellar-sdk";
 import * as xdr from "@stellar/stellar-sdk/xdr";
 
-export type InputKind = "transaction" | "auth_preimage" | "hash" | "secret" | "empty" | "unknown";
+export type InputKind = "transaction" | "auth_preimage" | "hash" | "secret" | "empty" | "too_long" | "unknown";
+
+/** Maximum accepted input length (well above a 100-operation Stellar transaction). */
+export const MAX_INPUT_CHARS = 200_000;
 
 const PHRASE_WORDS = 12; // the shortest seed phrase
 
@@ -43,6 +46,7 @@ export const compact = (text: string): string => text.replace(/\s+/g, "");
 
 /** Finds what a person pasted. Text with a secret is never decoded, stored or sent. */
 export function classifyInput(text: string): { kind: InputKind } {
+  if (text.length > MAX_INPUT_CHARS) return { kind: "too_long" };
   if (text.trim() === "") return { kind: "empty" };
   if (hasSecretKey(text) || hasSeedPhrase(text)) return { kind: "secret" };
   const value = compact(text);

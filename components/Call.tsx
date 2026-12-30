@@ -90,30 +90,33 @@ export function Strip({ view, step, review }: { view: InvocationView; step?: str
   );
 }
 
-function Node({ node }: { node: AuthNodeView }) {
+function Node({ node, sources }: { node: AuthNodeView; sources?: ReadonlyMap<string, Review> }) {
   const { t, pack } = useSettings();
   const { invocation } = node;
   const isCall = !("kind" in invocation);
-  const unknown = isCall ? gaps(invocation, t, pack) : [];
+  const review = isCall && invocation.described ? sources?.get(invocation.contract) : undefined;
+  const source = isCall && invocation.described && review ? labelSource(invocation.contract, review) : undefined;
+  const unknown = isCall ? gaps(invocation, t, pack, source) : [];
   return (
     <li>
       <div className="node" data-described={isCall && invocation.described}>
         <p className="node-sentence">{isCall ? sentence(invocation, pack) : t.result.creation}</p>
         {isCall && invocation.described && <Lines lines={invocation.fields} translate />}
         {unknown.map((text) => <p key={text}>{text}</p>)}
+        {source && <Origin source={source} />}
         <Raw view={invocation} />
       </div>
       {node.children.length > 0 && (
         <>
           <p className="below">{t.result.below}</p>
-          <ul>{node.children.map((child, index) => <Node key={index} node={child} />)}</ul>
+          <ul>{node.children.map((child, index) => <Node key={index} node={child} sources={sources} />)}</ul>
         </>
       )}
     </li>
   );
 }
 
-export function Permissions({ entries }: { entries: AuthEntryView[] }) {
+export function Permissions({ entries, sources }: { entries: AuthEntryView[]; sources?: ReadonlyMap<string, Review> }) {
   const { t } = useSettings();
   return (
     <section className="permissions">
@@ -124,7 +127,7 @@ export function Permissions({ entries }: { entries: AuthEntryView[] }) {
           <p>{t.result.by} {entry.authorizer ? <code>{entry.authorizer}</code> : t.result.unnamed}</p>
           {entry.expirationLedger !== null && <p>{t.result.expires(entry.expirationLedger)}</p>}
           {entry.addressNotSigned && <p>{t.result.oldType}</p>}
-          <ul className="tree"><Node node={entry.root} /></ul>
+          <ul className="tree"><Node node={entry.root} sources={sources} /></ul>
         </div>
       ))}
     </section>
