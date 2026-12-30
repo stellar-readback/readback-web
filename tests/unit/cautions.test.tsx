@@ -236,3 +236,66 @@ describe("Add trustline names the asset in the sentence and fields (WEB-9)", () 
     expect(visible()).toContain(USDC_ISSUER);
   });
 });
+
+describe("delegate accounts on permissions (WEB-12)", () => {
+  const DELEGATE_A = "GBBM6BKZPEHWYO3E3YKREDPQXMS4VK35YLNU7NFBRI26RAN7GI5POFBB";
+  const DELEGATE_B = "GC2BKLYOOYPDEFJKLKY6FNNRQMGFLVHJKQRGNSSRRGSMPGF32LHCQVGF";
+  const NESTED = "GD5DJQDDBKGAYNEAXU562HYGOOSYAEOO6AS53PZXBOZGCP5M2OPGMZV3";
+
+  it.each<[Locale]>([["en"], ["es"], ["fr"]])("renders delegate accounts below the authorizer in %s", (locale) => {
+    change({ locale });
+    try {
+      const delegated: AuthEntryView = {
+        credentials: "address_with_delegates",
+        authorizer: FAKE_ISSUER,
+        expirationLedger: 5000,
+        addressNotSigned: false,
+        delegates: [
+          { address: DELEGATE_A, delegates: [{ address: NESTED, delegates: [] }] },
+          { address: DELEGATE_B, delegates: [] },
+        ],
+        root: { invocation: view(), children: [] },
+      };
+      render(<Permissions entries={[delegated]} />);
+      const text = visible();
+      expect(text).toContain(FAKE_ISSUER);
+      expect(text).toContain(DELEGATE_A);
+      expect(text).toContain(DELEGATE_B);
+      expect(text).toContain(NESTED);
+    } finally {
+      change({ locale: "en" });
+    }
+  });
+});
+
+describe("distinct sentences for lending pool actions (WEB-13)", () => {
+  it.each<[Locale]>([["en"], ["es"], ["fr"]])("Borrow and Supply render different sentences in %s", (locale) => {
+    change({ locale });
+    try {
+      const supplyView = view({
+        intent: "Use a lending pool",
+        fields: [
+          { label: "Action 1", value: "Supply" },
+          { label: "Amount 1", value: "10 USDC" },
+        ],
+      });
+      const borrowView = view({
+        intent: "Use a lending pool",
+        fields: [
+          { label: "Action 1", value: "Borrow" },
+          { label: "Amount 1", value: "10 USDC" },
+        ],
+      });
+      render(<Strip view={supplyView} />);
+      const supplySentence = screen.getByTestId("sentence").textContent;
+      cleanup();
+      render(<Strip view={borrowView} />);
+      const borrowSentence = screen.getByTestId("sentence").textContent;
+      expect(supplySentence).not.toBe(borrowSentence);
+      expect(supplySentence).toContain("10 USDC");
+      expect(borrowSentence).toContain("10 USDC");
+    } finally {
+      change({ locale: "en" });
+    }
+  });
+});

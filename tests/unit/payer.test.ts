@@ -43,6 +43,14 @@ function makeReading(authAddress: string | undefined, opSource: string | null = 
     sources: new Map(),
     transaction: {
       source: ALICE,
+      conditions: {
+        fee: { maximum: "100", maximumXlm: "0.00001", payer: ALICE },
+        memo: { kind: "none" },
+        time: { notBefore: null, notAfter: null },
+        ledgers: { first: null, before: null },
+        sequence: { number: "1", minimum: null, minimumAge: "0", minimumLedgerGap: 0 },
+        extraSigners: [],
+      },
       operations: [{ index: 0, type: "invokeHostFunction", source: opSource, invocation, auth: [] }],
     },
   };

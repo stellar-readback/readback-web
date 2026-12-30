@@ -2,6 +2,8 @@ import type { OperationView } from "stellar-readback";
 import type { Reading } from "@/lib/reader";
 import { useSettings } from "@/lib/settings";
 import { Permissions, Raw, Strip } from "./Call";
+import { ClassicOperation } from "./ClassicOperation";
+import { Conditions } from "./Conditions";
 import { NetworkNote } from "./NetworkNote";
 
 /** Operations that can give away an account. */
@@ -38,20 +40,23 @@ export function Result({ reading }: { reading: Reading }) {
         <>
           <p className="account">{t.result.from} <code>{transaction.source}</code></p>
           {transaction.feeSource !== undefined && <p className="account">{t.result.feeFrom} <code>{transaction.feeSource}</code></p>}
+          {transaction.conditions && <Conditions conditions={transaction.conditions} />}
           <ol className="steps">
             {transaction.operations.map((operation) => {
               const step = transaction.operations.length > 1 ? t.result.step(operation.index + 1, transaction.operations.length) : undefined;
-              const { invocation } = operation;
+              const { invocation, explanation } = operation;
               return (
                 <li key={operation.index}>
                   {invocation
                     ? <Strip view={invocation} step={step} review={sources.get(invocation.contract)} operationSource={operation.source ?? transaction.source} />
-                    : <OtherOperation operation={operation} step={step} />}
+                    : explanation
+                      ? <ClassicOperation explanation={explanation} step={step} />
+                      : <OtherOperation operation={operation} step={step} />}
                   {operation.source !== null && <p className="account">{t.result.from} <code>{operation.source}</code></p>}
                   {(invocation || operation.auth.length > 0) && <Permissions entries={operation.auth} sources={sources} />}
                   {invocation
                     ? <Raw view={invocation} open={!invocation.described} />
-                    : <Raw view={{ raw: operation.raw ?? [] }} open />}
+                    : <Raw view={{ raw: operation.raw ?? [] }} open={!explanation} />}
                 </li>
               );
             })}

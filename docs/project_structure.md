@@ -36,8 +36,8 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── Editor.tsx             The label editor
 │   ├── Lessons.tsx            The Learn text
 │   ├── NetworkNote.tsx        Shows the network that a result used
-│   ├── ClassicOperation.tsx   Scaffold: one explained classic operation
-│   └── Conditions.tsx         Scaffold: fee, memo and limits
+│   ├── ClassicOperation.tsx   One explained classic operation with cautions
+│   └── Conditions.tsx         Fee, memo, time/ledger/sequence limits and extra signers
 ├── data/
 │   ├── labels.json            Copy of the bundle of readback-labels
 │   └── examples.json          Three examples, with recorded contract data
@@ -118,9 +118,7 @@ Use these steps to start such a task:
 |---|---|---|
 | `lib/interfaces.ts` | WEB-22 | scaffold |
 | `lib/facts.ts` | WEB-23 | scaffold |
-| `components/Conditions.tsx` | WEB-10 | scaffold |
-| `components/ClassicOperation.tsx` | WEB-11 | scaffold |
-| `tests/unit/interfaces.test.ts`, `facts.test.ts`, `conditions.test.tsx`, `classic-operation.test.tsx` | The task of the file with the same name | scaffold |
+| `tests/unit/interfaces.test.ts`, `facts.test.ts` | The task of the file with the same name | scaffold |
 | `tests/e2e/README.md` | WEB-10, WEB-11, WEB-15, WEB-21 | scaffold |
 
 ### Tasks with no new file
@@ -129,8 +127,6 @@ These tasks change files that exist, so there is no scaffold for them.
 
 | Task | File |
 |---|---|
-| WEB-13 | `lib/present.ts`, `components/Call.tsx`, `lib/messages.ts` |
-| WEB-12 | `components/Call.tsx` |
 | WEB-15 | `playwright.config.ts`, `.github/workflows/ci.yml` |
 | WEB-16 | `.github/workflows/ci.yml`, `tests/integration/labels.test.ts` |
 | WEB-21 | `components/Checker.tsx`, `lib/reader.ts`. It needs the cancel signal of CORE-18 |
