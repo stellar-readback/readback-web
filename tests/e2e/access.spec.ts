@@ -63,6 +63,23 @@ test("a screen reader can move to the sentence of each step", async ({ page }) =
   }
 });
 
+test("a screen reader says that cautions come after the values, and names each full call", async ({ page }) => {
+  const t = MESSAGES.en;
+  await open(page);
+  await page.getByRole("button", { name: t.check.example.swap, exact: true }).click();
+  const step = page.getByRole("article");
+  await expect(step).toHaveCount(1);
+  const text = (await step.textContent()) ?? "";
+  const ahead = text.indexOf(t.result.notesAhead(1));
+  expect(ahead).toBeGreaterThan(-1);
+  expect(ahead).toBeLessThan(text.indexOf("You pay"));
+  await expect(page.locator(".node-sentence")).toHaveCount(2);
+  expect(await page.locator("main").getByRole("heading", { level: 4 }).count()).toBe(2);
+  await expect(page.locator("summary").first()).toHaveAccessibleName(`${t.result.raw} swap_exact_tokens_for_tokens`);
+  await page.getByRole("button", { name: t.check.example.transfer, exact: true }).click();
+  await expect(page.getByRole("article")).not.toContainText(t.result.caution);
+});
+
 test("an error message has no accessibility error and fits the width", async ({ page }) => {
   await open(page);
   await read(page, "hello");

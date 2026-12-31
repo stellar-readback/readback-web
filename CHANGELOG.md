@@ -20,3 +20,5 @@
 - On a slow connection, the page no longer loses a pasted text, a click or a selection that comes before the page is active.
 - The sentence of each step is now a heading, so a person who uses a screen reader can move to it.
 - New label data: a flash loan says that the part that is not repaid stays as a debt, and a lending pool says that the sentence shows action 1.
+- A person who listens to the page now hears that cautions come after the values, can move between permissions by heading, and hears the function name with each "Full call".
+- `docs/screen-reader-test.md` has the steps and a report form for a test with a screen reader.

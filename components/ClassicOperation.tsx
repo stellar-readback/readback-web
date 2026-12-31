@@ -4,6 +4,7 @@ import { sameCode, tokenForAsset } from "@/lib/labels";
 import type { Messages } from "@/lib/messages";
 import { shorten } from "@/lib/present";
 import { useSettings } from "@/lib/settings";
+import { NotesAhead } from "./NotesAhead";
 
 interface FieldRow {
   label: string;
@@ -208,6 +209,7 @@ export function ClassicOperation({ explanation, step }: { explanation: Explained
       </div>
       <div className="paper">
         <h3 id={name} className="sentence" data-testid="sentence">{sentence}</h3>
+        <NotesAhead count={cautions.length} />
         <dl className="lines">
           {rows.map((row, index) => (
             <div key={index} className={row.wide ? "wide" : undefined}>

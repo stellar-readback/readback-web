@@ -23,7 +23,7 @@ export interface Messages {
     network: (name: string) => string;
     failed: (ledger: number) => string; done: (ledger: number) => string;
     from: string; feeFrom: string; details: string; contract: string; asset: string; function: string;
-    unknownTitle: string; allKnown: string;
+    unknownTitle: string; allKnown: string; notesAhead: (n: number) => string;
     omitted: (n: number) => string; unshown: (n: number) => string; unshownMembers: (n: number) => string;
     unverified: (names: string) => string; unscaled: string; tokenFailed: string;
     facts: Record<"zero" | "no_practical_limit" | "in_the_past", string>;
@@ -136,6 +136,7 @@ const en: Messages = {
     failed: (ledger) => `This transaction failed in ledger ${ledger}. It did not do what is shown here. Only the fee was paid.`,
     done: (ledger) => `This transaction already ran, in ledger ${ledger}. It cannot be stopped.`,
     from: "Account", feeFrom: "Fee paid by", details: "Details", contract: "Contract", asset: "Asset", function: "Function",
+    notesAhead: (n) => (n === 1 ? "Caution: one note comes after the values." : `Caution: ${n} notes come after the values.`),
     unknownTitle: "What Readback does not know",
     allKnown: "Readback found a label for each value it shows. It cannot know if the other side is honest.",
     omitted: (n) => (n === 1 ? "One value has no label. It is in the full call below." : `${n} values have no label. They are in the full call below.`),
@@ -324,6 +325,7 @@ const es: Messages = {
     failed: (ledger) => `Esta transacción falló en el ledger ${ledger}. No hizo lo que se muestra aquí. Solo se pagó la comisión.`,
     done: (ledger) => `Esta transacción ya se ejecutó, en el ledger ${ledger}. No se puede detener.`,
     from: "Cuenta", feeFrom: "Paga la comisión", details: "Detalles", contract: "Contrato", asset: "Activo", function: "Función",
+    notesAhead: (n) => (n === 1 ? "Atención: hay una nota después de los valores." : `Atención: hay ${n} notas después de los valores.`),
     unknownTitle: "Lo que Readback no sabe",
     allKnown: "Readback encontró una etiqueta para cada valor que muestra. No puede saber si la otra parte es honesta.",
     omitted: (n) => (n === 1 ? "Un valor no tiene etiqueta. Está en la llamada completa, más abajo." : `${n} valores no tienen etiqueta. Están en la llamada completa, más abajo.`),
@@ -512,6 +514,7 @@ const fr: Messages = {
     failed: (ledger) => `Cette transaction a échoué dans le ledger ${ledger}. Elle n’a pas fait ce qui est affiché ici. Seuls les frais ont été payés.`,
     done: (ledger) => `Cette transaction a déjà été exécutée, dans le ledger ${ledger}. Elle ne peut pas être arrêtée.`,
     from: "Compte", feeFrom: "Frais payés par", details: "Détails", contract: "Contrat", asset: "Actif", function: "Fonction",
+    notesAhead: (n) => (n === 1 ? "Attention : une note vient après les valeurs." : `Attention : ${n} notes viennent après les valeurs.`),
     unknownTitle: "Ce que Readback ne sait pas",
     allKnown: "Readback a trouvé une étiquette pour chaque valeur affichée. Il ne peut pas savoir si l’autre partie est honnête.",
     omitted: (n) => (n === 1 ? "Une valeur n’a pas d’étiquette. Elle est dans l’appel complet, plus bas." : `${n} valeurs n’ont pas d’étiquette. Elles sont dans l’appel complet, plus bas.`),
