@@ -3,11 +3,11 @@
 import { cleanup, render } from "@testing-library/react";
 import { type InvocationView, type Line, readTransaction } from "stellar-readback";
 import { afterEach, describe, expect, it } from "vitest";
-import { ALICE, BOB, envelope, i128, invokeOp, addr, XLM_SAC } from "../../../readback-core/tests/helpers/build.ts";
+import { addr, ALICE, authEntry, BOB, credentials, envelope, i128, invocationJson, invokeOp, XLM_SAC } from "../../../readback-core/tests/helpers/build.ts";
 import { Lines } from "../../components/Call.tsx";
 import { Result } from "../../components/Result.tsx";
 import { exampleResolver, EXAMPLES } from "../../lib/examples.ts";
-import { findFacts, ReadTime } from "../../lib/facts.ts";
+import { findFacts, findLedgerFact, ReadTime } from "../../lib/facts.ts";
 import { type Locale, MESSAGES } from "../../lib/messages.ts";
 import { readExample } from "../../lib/reader.ts";
 import { change } from "../../lib/settings.ts";
@@ -70,5 +70,66 @@ describe("on the page", () => {
       if (outcome.ok) render(<Result reading={outcome.reading} />);
     }
     expect(document.body.textContent).not.toContain(MESSAGES.en.result.facts.in_the_past);
+  });
+});
+
+describe("end ledger facts (WEB-23)", () => {
+  it("findLedgerFact classifies past, equal, future (~5s/ledger), and unknown latestLedger", () => {
+    expect(findLedgerFact(500, 1000)).toEqual({ kind: "past" });
+    expect(findLedgerFact(1000, 1000)).toEqual({ kind: "past" });
+    expect(findLedgerFact(1000 + 17_280, 1000)).toEqual({ kind: "approx", seconds: 86_400 });
+    expect(findLedgerFact(500, null)).toBeNull();
+    expect(findLedgerFact(18_280, null)).toBeNull();
+  });
+
+  it.each<Locale>(["en", "es", "fr"])("shows end-ledger facts for Expires (ledger) and permission expiration in %s", async (locale) => {
+    change({ locale });
+    const makeTx = async (ledgerNum: number) => {
+      const call = {
+        contract: XLM_SAC,
+        fn: "approve",
+        args: [addr(ALICE), addr(BOB), i128(100_000_000), { u32: ledgerNum }],
+      };
+      const xdr = envelope([invokeOp(call, [authEntry(credentials.v2(ALICE, ledgerNum), invocationJson(call))])]);
+      return readTransaction(xdr, {
+        networkPassphrase: NETWORKS.mainnet.networkPassphrase,
+        resolver: exampleResolver,
+        descriptors: { find: async () => null },
+      });
+    };
+
+    const pastPattern: Record<Locale, RegExp> = {
+      en: /in the past|already passed|has passed/i,
+      es: /ya pasó|en el pasado/i,
+      fr: /est passé|dans le passé|déjà passé/i,
+    };
+    const dayPattern: Record<Locale, RegExp> = {
+      en: /about 1 day|~1 day/i,
+      es: /1 día/i,
+      fr: /1 jour/i,
+    };
+
+    // Past end ledger (500 <= 1000)
+    const pastTx = await makeTx(500);
+    render(<Result reading={{ transaction: pastTx, sources: new Map(), readAt: NOW, latestLedger: 1000 } as never} />);
+    const pastText = document.body.textContent ?? "";
+    expect(pastText).toMatch(pastPattern[locale]);
+    expect(pastText).not.toMatch(/\bsafe(ly)?\b|\btrusted\b|verified contract/i);
+    cleanup();
+
+    // Future end ledger (1000 + 17280 ≈ 1 day)
+    const futureTx = await makeTx(1000 + 17_280);
+    render(<Result reading={{ transaction: futureTx, sources: new Map(), readAt: NOW, latestLedger: 1000 } as never} />);
+    const futureText = document.body.textContent ?? "";
+    expect(futureText).toMatch(dayPattern[locale]);
+    expect(futureText).not.toMatch(pastPattern[locale]);
+    expect(futureText).not.toMatch(/\bsafe(ly)?\b|\btrusted\b|verified contract/i);
+    cleanup();
+
+    // Unknown latestLedger (e.g. transaction already ran): shows neither past nor approx note
+    render(<Result reading={{ transaction: pastTx, sources: new Map() }} />);
+    const ranText = document.body.textContent ?? "";
+    expect(ranText).not.toMatch(pastPattern[locale]);
+    expect(ranText).not.toMatch(dayPattern[locale]);
   });
 });

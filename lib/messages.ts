@@ -14,7 +14,7 @@ export interface Messages {
   networks: { mainnet: string; testnet: string };
   footer: string;
   check: {
-    title: string; lead: string; field: string; hint: string; button: string; working: string; clear: string; hashYes: string; hashNo: string;
+    title: string; lead: string; field: string; hint: string; button: string; working: string; cancel: string; clear: string; hashYes: string; hashNo: string;
     examples: string; example: Record<ExampleId, string>; exampleNote: string; privacy: string;
   };
   problems: Record<Problem, string>;
@@ -27,6 +27,7 @@ export interface Messages {
     omitted: (n: number) => string; unshown: (n: number) => string; unshownMembers: (n: number) => string;
     unverified: (names: string) => string; unscaled: string; tokenFailed: string;
     facts: Record<"zero" | "no_practical_limit" | "in_the_past", string>;
+    ledgerFact: { past: string; approx: (seconds: number) => string };
     differentPayer: (payer: string) => string;
     otherIssuer: (code: string, domain: string) => string; issuer: (domain: string) => string; issuedBy: string;
     unexplained: string; checkNetwork: string; danger: string; operation: Record<string, string>; otherOperation: string; upload: string;
@@ -78,6 +79,25 @@ export interface Messages {
   learn: { title: string; sections: { title: string; text: string[] }[]; cta: string };
 }
 
+interface DurationUnits {
+  d: [string, string];
+  h: [string, string];
+  m: [string, string];
+  s: [string, string];
+}
+
+function approxUnit(seconds: number, units: DurationUnits): string {
+  const pick = (n: number, [one, many]: [string, string]): string => `${n} ${n === 1 ? one : many}`;
+  if (seconds >= 86_400) return pick(Math.round(seconds / 86_400), units.d);
+  if (seconds >= 3_600) return pick(Math.round(seconds / 3_600), units.h);
+  if (seconds >= 60) return pick(Math.round(seconds / 60), units.m);
+  return pick(seconds, units.s);
+}
+
+const EN_UNITS: DurationUnits = { d: ["day", "days"], h: ["hour", "hours"], m: ["minute", "minutes"], s: ["second", "seconds"] };
+const ES_UNITS: DurationUnits = { d: ["día", "días"], h: ["hora", "horas"], m: ["minuto", "minutos"], s: ["segundo", "segundos"] };
+const FR_UNITS: DurationUnits = { d: ["jour", "jours"], h: ["heure", "heures"], m: ["minute", "minutes"], s: ["seconde", "secondes"] };
+
 const en: Messages = {
   unreviewed: "",
   skip: "Skip to the content",
@@ -91,7 +111,7 @@ const en: Messages = {
     lead: "Your wallet asks you to sign something. Copy it here first, and Readback says it back in plain words.",
     field: "Transaction or transaction hash",
     hint: "Never paste a secret key or recovery words. Nobody needs them to read a transaction.",
-    button: "Read it back", working: "Reading…", clear: "Clear",
+    button: "Read it back", working: "Reading…", cancel: "Cancel", clear: "Clear",
     hashYes: "Yes, look up this transaction", hashNo: "No, or I do not know: clear it",
     examples: "Or look at an example:",
     example: { transfer: "Send money", swap: "Swap tokens", unknown: "A call with no explanation" },
@@ -127,6 +147,10 @@ const en: Messages = {
       zero: "This number is 0.",
       no_practical_limit: "This is the largest possible number, so there is no practical limit.",
       in_the_past: "This time is in the past, by the clock of your computer.",
+    },
+    ledgerFact: {
+      past: "This ledger is in the past.",
+      approx: (seconds) => `About ${approxUnit(seconds, EN_UNITS)} from now.`,
     },
     tokenFailed: "The scale of a token could not be read from the network, so an amount is shown as a raw number.",
     differentPayer: (payer) => `This call uses approval from ${payer}, not the account that starts this step.`,
@@ -275,7 +299,7 @@ const es: Messages = {
     lead: "Tu billetera te pide firmar algo. Cópialo aquí primero y Readback lo repite con palabras sencillas.",
     field: "Transacción o hash de una transacción",
     hint: "Nunca pegues una clave secreta ni palabras de recuperación. Nadie las necesita para leer una transacción.",
-    button: "Leer la transacción", working: "Leyendo…", clear: "Borrar",
+    button: "Leer la transacción", working: "Leyendo…", cancel: "Cancelar", clear: "Borrar",
     hashYes: "Sí, buscar esta transacción", hashNo: "No, o no lo sé: borrar",
     examples: "O mira un ejemplo:",
     example: { transfer: "Enviar dinero", swap: "Cambiar tokens", unknown: "Una llamada sin explicación" },
@@ -311,6 +335,10 @@ const es: Messages = {
       zero: "Este número es 0.",
       no_practical_limit: "Es el número más grande posible, así que no hay un límite práctico.",
       in_the_past: "Esta fecha ya pasó, según el reloj de tu ordenador.",
+    },
+    ledgerFact: {
+      past: "Este ledger ya pasó.",
+      approx: (seconds) => `En aprox. ${approxUnit(seconds, ES_UNITS)}.`,
     },
     tokenFailed: "No se pudo leer la escala de un token desde la red, así que una cantidad se muestra como número sin escala.",
     differentPayer: (payer) => `Esta llamada usa la aprobación de ${payer}, no la cuenta que inicia este paso.`,
@@ -459,7 +487,7 @@ const fr: Messages = {
     lead: "Votre portefeuille vous demande de signer. Copiez d’abord le texte ici, et Readback le répète avec des mots simples.",
     field: "Transaction ou hash de transaction",
     hint: "Ne collez jamais une clé secrète ou des mots de récupération. Personne n’en a besoin pour lire une transaction.",
-    button: "Lire la transaction", working: "Lecture…", clear: "Effacer",
+    button: "Lire la transaction", working: "Lecture…", cancel: "Annuler", clear: "Effacer",
     hashYes: "Oui, chercher cette transaction", hashNo: "Non, ou je ne sais pas : effacer",
     examples: "Ou regardez un exemple :",
     example: { transfer: "Envoyer de l’argent", swap: "Échanger des jetons", unknown: "Un appel sans explication" },
@@ -495,6 +523,10 @@ const fr: Messages = {
       zero: "Ce nombre est 0.",
       no_practical_limit: "C’est le plus grand nombre possible, donc il n’y a pas de limite pratique.",
       in_the_past: "Cette date est passée, selon l’horloge de votre ordinateur.",
+    },
+    ledgerFact: {
+      past: "Ce ledger est passé.",
+      approx: (seconds) => `Dans environ ${approxUnit(seconds, FR_UNITS)}.`,
     },
     tokenFailed: "L’échelle d’un jeton n’a pas pu être lue depuis le réseau, donc un montant est affiché comme nombre brut.",
     differentPayer: (payer) => `Cet appel utilise l’accord de ${payer}, pas le compte qui lance cette étape.`,

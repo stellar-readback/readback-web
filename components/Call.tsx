@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import type { AuthEntryView, AuthNodeView, DelegateView, InvocationView, Line } from "stellar-readback";
-import { findFacts, ReadTime } from "@/lib/facts";
+import { findFacts, findLedgerFact, isEndLedgerLine, ReadLedger, ReadTime } from "@/lib/facts";
 import { type LabelSource, labelSource } from "@/lib/label-source";
 import type { Review } from "@/lib/labels";
 import { gaps, issuedAmount, labelText, sentence, valueText } from "@/lib/present";
@@ -27,7 +27,18 @@ function Value({ line }: { line: Line }) {
 function Facts({ line }: { line: Line }) {
   const { t } = useSettings();
   const now = useContext(ReadTime);
-  return <>{findFacts(line, now).map((fact) => <span key={fact} className="aside">{t.result.facts[fact]}</span>)}</>;
+  const latestLedger = useContext(ReadLedger);
+  const ledgerFact = isEndLedgerLine(line) ? findLedgerFact(Number(line.value), latestLedger) : null;
+  return (
+    <>
+      {findFacts(line, now).map((fact) => <span key={fact} className="aside">{t.result.facts[fact]}</span>)}
+      {ledgerFact && (
+        <span className="aside">
+          {ledgerFact.kind === "past" ? t.result.ledgerFact.past : t.result.ledgerFact.approx(ledgerFact.seconds)}
+        </span>
+      )}
+    </>
+  );
 }
 
 export function Lines({ lines, translate = false }: { lines: Line[]; translate?: boolean }) {
@@ -149,19 +160,32 @@ function Delegates({ delegates }: { delegates: DelegateView[] }) {
 
 export function Permissions({ entries, sources }: { entries: AuthEntryView[]; sources?: ReadonlyMap<string, Review> }) {
   const { t } = useSettings();
+  const latestLedger = useContext(ReadLedger);
   return (
     <section className="permissions">
       <h3>{t.result.permissions}</h3>
       {entries.length === 0 ? <p>{t.result.noPermissions}</p> : <p>{t.result.permissionsLead}</p>}
-      {entries.map((entry, index) => (
-        <div key={index} className="entry">
-          <p>{t.result.by} {entry.authorizer ? <code>{entry.authorizer}</code> : t.result.unnamed}</p>
-          {entry.delegates && entry.delegates.length > 0 && <Delegates delegates={entry.delegates} />}
-          {entry.expirationLedger !== null && <p>{t.result.expires(entry.expirationLedger)}</p>}
-          {entry.addressNotSigned && <p>{t.result.oldType}</p>}
-          <ul className="tree"><Node node={entry.root} sources={sources} /></ul>
-        </div>
-      ))}
+      {entries.map((entry, index) => {
+        const ledgerFact = entry.expirationLedger === null ? null : findLedgerFact(entry.expirationLedger, latestLedger);
+        return (
+          <div key={index} className="entry">
+            <p>{t.result.by} {entry.authorizer ? <code>{entry.authorizer}</code> : t.result.unnamed}</p>
+            {entry.delegates && entry.delegates.length > 0 && <Delegates delegates={entry.delegates} />}
+            {entry.expirationLedger !== null && (
+              <p>
+                {t.result.expires(entry.expirationLedger)}
+                {ledgerFact && (
+                  <span className="aside">
+                    {ledgerFact.kind === "past" ? t.result.ledgerFact.past : t.result.ledgerFact.approx(ledgerFact.seconds)}
+                  </span>
+                )}
+              </p>
+            )}
+            {entry.addressNotSigned && <p>{t.result.oldType}</p>}
+            <ul className="tree"><Node node={entry.root} sources={sources} /></ul>
+          </div>
+        );
+      })}
     </section>
   );
 }
