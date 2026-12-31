@@ -4,13 +4,12 @@ This file has the remaining tasks of `readback-web`. The [roadmap of readback-co
 
 ## How to update this file
 
-Every contribution updates this file in the same pull request:
+A maintainer updates this file after a merge. A contribution does not change it, so pull requests do not conflict here. For each merge:
 
 1. Tick the task when each point in "Done when" is true. If only a part is complete, do not tick it. Write below the task what remains.
 2. Add a task for each new problem that you found. Use the next free number. Never use a number again, also after you remove a task.
 3. Correct the count in "Status", and each "Depends on" that changed.
 4. Add a line to the change log at the end.
-5. If your change has no effect on the roadmap, say so in the pull request.
 
 If a task belongs to a different repo, add it to the roadmap of that repo.
 
@@ -256,3 +255,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-31 | WEB-30 | Showed path payments and offers in three languages. Added the network and approval cautions |
 | 2026-12-31 | [CORE-39](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md) | CI tests with the branch of a sibling repo when that repo has an open pull request from a branch with the same name |
 | 2026-12-31 | [LABELS-24](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md) | Updated the label data: 22 label files |
+| 2026-12-31 | - | Contributors do not change this file now. Added setup steps, a picture or an example, and links to the README and `CONTRIBUTING.md` |

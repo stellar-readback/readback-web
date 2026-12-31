@@ -109,11 +109,11 @@ Always build code cleanly, modularly, and with proper architecture and separatio
 
 - Read the file, its tests and the code that calls it before you edit.
 - A file that starts with "Scaffold for" is a draft with no behavior. Do not import it before its task starts. The steps are in ["Planned"](docs/project_structure.md#planned).
-- Do one thing in each change. If you find a different problem, report it, add it to `ROADMAP.md` as a task, and do not fix it.
+- Do one thing in each change. If you find a different problem, report it, and do not fix it.
 - Add or change a test for each behavior change. Do not make a test weaker to get a pass.
 - Add a line to `CHANGELOG.md`, below the version that is not released, when users can see the change.
 - If a document and the code disagree, say so. Do not silently change one to fit the other.
-- Every contribution updates [`ROADMAP.md`](ROADMAP.md) in the same pull request: tick the task, add new tasks, correct the status and add a change log line. If there is no effect on the roadmap, say so in the pull request.
+- Do not change [`ROADMAP.md`](ROADMAP.md) in a contribution. A maintainer updates it after the merge. If you work for a maintainer and they ask for it, tick the task and add a change log line.
 - In your report, give each command that you ran and its result. Name each check that you did not run.
 
 ## Git
