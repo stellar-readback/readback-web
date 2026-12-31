@@ -22,3 +22,4 @@
 - New label data: a flash loan says that the part that is not repaid stays as a debt, and a lending pool says that the sentence shows action 1.
 - A person who listens to the page now hears that cautions come after the values, can move between permissions by heading, and hears the function name with each "Full call".
 - `docs/screen-reader-test.md` has the steps and a report form for a test with a screen reader.
+- Updated the labels: Spanish now says "préstamo flash" for a flash loan.
