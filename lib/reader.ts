@@ -24,6 +24,8 @@ export interface Reading {
   networkError?: boolean;
   /** The network that the page used for this result. */
   network?: NetworkId;
+  /** Set for a built-in example. */
+  example?: boolean;
   /** The label file that each contract uses. */
   sources: Map<string, Review>;
 }
@@ -154,7 +156,8 @@ export async function readText(text: string, networkId: NetworkId, sendHash = fa
 /** Reads a built-in example. It needs no network. */
 export async function readExample(example: Example): Promise<Outcome> {
   try {
-    return { ok: true, reading: await decode(example.xdr, "transaction", "mainnet", NETWORKS.mainnet.networkPassphrase, exampleResolver) };
+    const reading = await decode(example.xdr, "transaction", "mainnet", NETWORKS.mainnet.networkPassphrase, exampleResolver);
+    return { ok: true, reading: { ...reading, example: true } };
   } catch {
     return { ok: false, problem: "unreadable" };
   }

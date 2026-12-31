@@ -98,4 +98,18 @@ test.describe("explained classic operations (WEB-11)", () => {
     await expect(strip.getByText(t.result.danger)).toBeVisible();
     await expect(page.locator("li > details.raw")).not.toHaveAttribute("open", "");
   });
+
+  test("a path payment and an offer are explained, and the offer says that it stays open", async ({ page }) => {
+    await open(page);
+    await read(page, envelope([
+      { source_account: null, body: { path_payment_strict_receive: { send_asset: "native", send_max: "100000000", destination: BOB, dest_asset: USDC_ASSET, dest_amount: "11500000", path: [] } } },
+      { source_account: null, body: { manage_sell_offer: { selling: "native", buying: USDC_ASSET, amount: "1000000000", price: { n: 23, d: 200 }, offer_id: "0" } } },
+    ]));
+    await expect(page.getByTestId("sentence").first()).toContainText("and pay up to 10 XLM");
+    await expect(page.getByTestId("sentence").last()).toContainText("Offer to sell 100 XLM for USDC");
+    await expect(page.getByText(t.result.classic.exchange.open)).toBeVisible();
+    await expect(page.getByText(t.result.networkChoice)).toBeVisible();
+    await expect(page.getByText(t.result.notExplained, { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
 });

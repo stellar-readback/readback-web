@@ -221,6 +221,12 @@ These tasks are not necessary for "100% ready".
   - Owner: agent. Size: small. Depends on: nothing.
   - Done when: A search for "SPEC section" and "SPEC rule" in `tests/` finds nothing, and the tests pass.
 
+- [x] **WEB-30: Show path payments and offers**
+  - What: Print the new explanations of core, and accept an operation type that this version does not know.
+  - Why: They are 82% of the classic operations in a sample of one day. See [D31](https://github.com/stellar-readback/readback-core/blob/main/docs/Decision.md#d31-an-application-shows-an-operation-type-that-it-does-not-know-as-raw-contents).
+  - Owner: agent. Size: medium. Depends on: CORE-36.
+  - Done when: Tests cover each type in three languages, and an unknown type shows its raw contents.
+
 ## Tasks for a person
 
 An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-26, WEB-27.
@@ -247,3 +253,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-31 | [LABELS-12](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md) | Updated the labels with a corrected Spanish term. The task stays open |
 | 2026-12-31 | WEB-24, WEB-26 | Prepared the configuration: `scripts/host-install.sh`, `vercel.json` and `docs/hosting.md`. A build with the Vercel tool passes, with the security headers in its output. The tasks stay open, because a person must choose the host, make the account and start the first deployment |
 | 2026-12-31 | WEB-24, WEB-26 | The project owner chose the free plan of Vercel. The page is online at <https://stellar-readback.vercel.app>. Checked there: HTTPS, the security headers, three examples and one pasted transaction. WEB-24 stays open for D16. WEB-26 stays open because its reviews and WEB-25 are not complete |
+| 2026-12-31 | WEB-30 | Showed path payments and offers in three languages. Added the network and approval cautions |

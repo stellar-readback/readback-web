@@ -173,19 +173,11 @@ test.describe("a pasted transaction", () => {
 
   test("each operation is shown, and one that Readback does not explain says so", async ({ page }) => {
     await open(page);
-    const offer: Json = {
+    const manageData: Json = {
       source_account: null,
-      body: {
-        manage_sell_offer: {
-          selling: "native",
-          buying: { credit_alphanum4: { asset_code: "USDC", issuer: USDC_ISSUER } },
-          amount: "10000000",
-          price: { n: 1, d: 2 },
-          offer_id: "0",
-        },
-      },
+      body: { manage_data: { data_name: "note", data_value: null } },
     };
-    await read(page, feeBump([offer, invokeOp(send(USDC_SAC))], ALICE, CAROL));
+    await read(page, feeBump([manageData, invokeOp(send(USDC_SAC))], ALICE, CAROL));
     await expect(page.getByText(t.result.step(1, 2))).toBeVisible();
     await expect(page.getByText(t.result.step(2, 2))).toBeVisible();
     await expect(page.getByText(t.result.notExplained, { exact: true })).toBeVisible();

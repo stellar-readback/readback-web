@@ -4,7 +4,7 @@ import { ReadLedger, ReadTime } from "@/lib/facts";
 import type { Reading } from "@/lib/reader";
 import { useSettings } from "@/lib/settings";
 import { Permissions, Raw, Strip } from "./Call";
-import { ClassicOperation } from "./ClassicOperation";
+import { ClassicOperation, operationParts } from "./ClassicOperation";
 import { Conditions } from "./Conditions";
 import { NetworkNote } from "./NetworkNote";
 
@@ -33,12 +33,12 @@ function OtherOperation({ operation, step }: { operation: OperationView; step?: 
 
 export function Result({ reading }: { reading: Reading }) {
   const { t } = useSettings();
-  const { transaction, entry, past, networkError, network, sources } = reading;
+  const { transaction, entry, past, networkError, network, sources, example } = reading;
   return (
     <ReadTime value={reading.readAt ?? null}>
     <ReadLedger value={past ? null : (reading.latestLedger ?? null)}>
     <div className="result">
-      {network && <NetworkNote network={network} />}
+      {network && <NetworkNote network={network} chosen={!past && !example} />}
       {networkError && <p className="problem" role="alert">{t.problems.network}</p>}
       {past && <p className={past.successful ? "notice" : "notice failed"}>{past.successful ? t.result.done(past.ledger) : t.result.failed(past.ledger)}</p>}
       {transaction && (
@@ -50,18 +50,19 @@ export function Result({ reading }: { reading: Reading }) {
             {transaction.operations.map((operation) => {
               const step = transaction.operations.length > 1 ? t.result.step(operation.index + 1, transaction.operations.length) : undefined;
               const { invocation, explanation } = operation;
+              const parts = explanation ? operationParts(explanation, t) : null;
               return (
                 <li key={operation.index}>
                   {invocation
                     ? <Strip view={invocation} step={step} review={sources.get(invocation.contract)} operationSource={operation.source ?? transaction.source} />
-                    : explanation
-                      ? <ClassicOperation explanation={explanation} step={step} />
+                    : parts
+                      ? <ClassicOperation parts={parts} step={step} />
                       : <OtherOperation operation={operation} step={step} />}
                   {operation.source !== null && <p className="account">{t.result.from} <code>{operation.source}</code></p>}
                   {(invocation || operation.auth.length > 0) && <Permissions entries={operation.auth} sources={sources} />}
                   {invocation
                     ? <Raw view={invocation} open={!invocation.described} />
-                    : <Raw view={{ raw: operation.raw ?? [] }} open={!explanation} />}
+                    : <Raw view={{ raw: operation.raw ?? [] }} open={!parts} />}
                 </li>
               );
             })}
