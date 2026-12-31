@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useActive } from "@/lib/active";
 import { type Example, EXAMPLES } from "@/lib/examples";
 import { classifyInput } from "@/lib/input";
 import { type Outcome, readExample, readText } from "@/lib/reader";
@@ -16,6 +17,7 @@ export function Checker() {
   const [busy, setBusy] = useState(false);
   const [fromUser, setFromUser] = useState(false);
   const [prevNetwork, setPrevNetwork] = useState(network);
+  const active = useActive();
   const turn = useRef(0); // a slow answer must not replace a newer one
   const controller = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -130,7 +132,7 @@ export function Checker() {
         <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
           <label htmlFor="input">{t.check.field}</label>
           <textarea
-            id="input" ref={field} value={text} rows={4} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
+            id="input" ref={field} value={text} disabled={!active} rows={4} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
             aria-describedby={problem ? "problem hint" : "hint"} aria-invalid={problem !== null && problem !== "hash"}
             onChange={(event) => edit(event.target.value)}
           />
@@ -144,7 +146,7 @@ export function Checker() {
               </>
             ) : (
               <>
-                <button type="submit" className="primary" disabled={busy}>{busy ? t.check.working : t.check.button}</button>
+                <button type="submit" className="primary" disabled={!active || busy}>{busy ? t.check.working : t.check.button}</button>
                 {busy && <button type="button" onClick={cancel}>{t.check.cancel}</button>}
                 {!busy && text !== "" && <button type="button" onClick={clear}>{t.check.clear}</button>}
               </>
@@ -155,7 +157,7 @@ export function Checker() {
           <p id="examples">{t.check.examples}</p>
           <ul aria-labelledby="examples">
             {EXAMPLES.map((item) => (
-              <li key={item.id}><button type="button" aria-pressed={example?.id === item.id} onClick={() => show(item)}>{t.check.example[item.id]}</button></li>
+              <li key={item.id}><button type="button" disabled={!active} aria-pressed={example?.id === item.id} onClick={() => show(item)}>{t.check.example[item.id]}</button></li>
             ))}
           </ul>
         </div>

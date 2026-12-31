@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { contract, fnSpec, TOKEN } from "../../../readback-core/tests/helpers/build.ts";
 import { wasmWithSpec } from "../../../readback-core/tests/helpers/fake-ledger.ts";
 import { MESSAGES } from "../../lib/messages.ts";
-import { expect, labelFile, test } from "../helpers/page.ts";
+import { expect, labelFile, slowCode, test } from "../helpers/page.ts";
 
 const e = MESSAGES.en.editor;
 const ID = contract(80);
@@ -43,6 +43,27 @@ test("load a contract ID and write its first labels", async ({ page, net }) => {
   await expect(page.locator(".outcome").getByTestId("sentence")).toHaveText("Stake tokens");
   await expect(page.locator(".outcome dt")).toHaveText(["who", "amount"]);
   await expect(page.locator(".outcome").getByText(e.valid)).toBeVisible();
+});
+
+test.describe("on a slow connection, before the code of the page is active", () => {
+  test.beforeEach(({ page }) => slowCode(page));
+
+  test("a contract ID is not lost", async ({ page, net }) => {
+    const hash = net.ledger.code(wasmWithSpec([fnSpec("stake", [["who", "address"]])]));
+    net.ledger.instance(ID, { wasm: hash });
+    await page.goto("/editor", { waitUntil: "commit" });
+    await page.getByLabel(e.own).fill(ID);
+    await page.getByRole("button", { name: e.load, exact: true }).click();
+    await expect(page.getByRole("button", { name: e.start })).toBeVisible();
+  });
+
+  test("the selected label file is not lost", async ({ page }) => {
+    const { hash } = labelFile("Soroswap pair token");
+    await page.goto("/editor", { waitUntil: "commit" });
+    await page.getByLabel(e.choose).selectOption({ label: "Soroswap pair token" });
+    await expect(page.locator(".bench")).toBeVisible();
+    await expect(page.getByLabel(e.choose)).toHaveValue(hash);
+  });
 });
 
 test("a contract ID that is not correct, or not on the network", async ({ page }) => {

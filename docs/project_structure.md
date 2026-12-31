@@ -58,6 +58,8 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── networks.ts            RPC servers. The security policy uses them
 │   ├── settings.ts            Language and network, in browser storage
 │   ├── payer.ts               Compares the approving account (`authAddress`) with the operation source
+│   ├── active.ts              True when the code of the page is active
+
 │   ├── facts.ts               Facts about extreme values and end ledgers, beside the value
 │   └── interfaces.ts          Lazy loader for data/interfaces.json, used only by /editor
 ├── next.config.ts             Security policy and headers
