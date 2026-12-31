@@ -1,3 +1,4 @@
+import { lstatSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
 import { NETWORKS } from "./lib/networks.ts";
@@ -18,9 +19,13 @@ const policy = (dev: boolean): string => [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// On a computer and in CI, stellar-readback is a link to the folder beside this repo.
+// On a host, scripts/host-install.sh installs it as a copy, and the build stays in this folder.
+const here = import.meta.dirname;
+const coreIsLink = lstatSync(join(here, "node_modules/stellar-readback")).isSymbolicLink();
+
 const config: NextConfig = {
-  // stellar-readback is a link to the folder beside this repo.
-  turbopack: { root: join(import.meta.dirname, "..") },
+  turbopack: { root: coreIsLink ? join(here, "..") : here },
   poweredByHeader: false,
   headers: async () => [{
     source: "/:path*",

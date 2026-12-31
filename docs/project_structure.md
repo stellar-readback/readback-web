@@ -45,6 +45,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   └── examples.json          Three examples, with recorded contract data and interfaces
 ├── docs/
 │   ├── Constraints.md         What an agent must not touch in this repo
+│   ├── hosting.md             How to put the page online
 │   ├── project_structure.md   This file
 │   └── screen-reader-test.md  Steps and report form for a test with a screen reader
 ├── eslint.config.js           Lint rules
@@ -69,6 +70,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 ├── package-lock.json
 ├── playwright.config.ts       Browser tests: desktop, 320 px, dark
 ├── scripts/
+│   ├── host-install.sh        Installs the site on a host that downloads only this repo
 │   ├── labels.ts              Splits the bundle into data/labels.json and data/interfaces.json
 │   └── examples.ts            Makes data/examples.json from mainnet
 ├── tests/
@@ -76,6 +78,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── helpers/page.ts        A page with a fake network
 │   ├── integration/           Labels, examples and messages with core
 │   └── unit/                  Input, cautions, rules for the source files
+├── vercel.json                Build settings for Vercel
 ├── tsconfig.json              Types. "@/" is the root of the repo
 └── vitest.config.ts           Two test projects: unit and integration
 ```
