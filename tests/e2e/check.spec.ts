@@ -7,7 +7,7 @@ import {
   paymentOp, preimageWithAddress, PUBLIC, struct, TESTNET, TOKEN, USDC_ISSUER, USDC_SAC,
 } from "../../../readback-core/tests/helpers/build.ts";
 import { type Locale, MESSAGES } from "../../lib/messages.ts";
-import { ALICE, asset, BOB, CAROL, deploy, expect, keyBytes, labelFile, type Net, open, phrase, read, test } from "../helpers/page.ts";
+import { ALICE, asset, BOB, CAROL, deploy, expect, keyBytes, labelFile, type Net, open, phrase, read, slowCode, test } from "../helpers/page.ts";
 
 const t = MESSAGES.en;
 const envelope = (operations: Json[]): string => envelopeFrom(operations, ALICE);
@@ -16,6 +16,14 @@ const short = (id: string): string => `${id.slice(0, 5)}…${id.slice(-5)}`;
 const short4 = (id: string): string => `${id.slice(0, 4)}…${id.slice(-4)}`;
 const send = (token: string, from = ALICE) => ({ contract: token, fn: "transfer", args: [addr(from), addr(BOB), i128(250_000_000)] as Json[] });
 const sentence = (amount: string, to = BOB): string => phrase("en", "Send tokens", { Amount: amount, Recipient: short(to) });
+
+test("on a slow connection, a text that comes before the page is active is not lost", async ({ page }) => {
+  await slowCode(page);
+  await page.goto("/", { waitUntil: "commit" });
+  await read(page, envelope([invokeOp(send(TOKEN))]));
+  await expect(page.getByTestId("sentence").first()).toContainText(short(BOB));
+  await expect(page.getByText(t.check.exampleNote)).toHaveCount(0);
+});
 
 test.describe("examples without a network", () => {
   // The facts come from the XDR of the three examples, read with the Stellar SDK.

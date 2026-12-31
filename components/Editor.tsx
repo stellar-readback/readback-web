@@ -4,6 +4,7 @@ import {
   type DescriptorDocument, type FieldDescriptor, type FormatName, type FunctionDescriptor, type InvocationView, parseDescriptor, validateDescriptor,
 } from "stellar-readback";
 import { createRpcResolver } from "stellar-readback/rpc";
+import { useActive } from "@/lib/active";
 import {
   type Contract, openContract, pathToText, preview, specFromText, textToPath, textToWords, withFormat, wordsToText,
 } from "@/lib/draft";
@@ -108,6 +109,7 @@ export function Editor() {
   const { t, network } = useSettings();
   const e = t.editor;
   const id = useId();
+  const active = useActive();
   const [interfaces, setInterfaces] = useState<Interfaces | null>(null);
   const [work, setWork] = useState<Work | null>(null);
   const [own, setOwn] = useState("");
@@ -219,7 +221,7 @@ export function Editor() {
       <section className="source">
         <div>
           <label htmlFor={`${id}-file`}>{e.choose}</label>
-          <select id={`${id}-file`} value={fileHash} onChange={(event) => chooseFile(event.target.value)}>
+          <select id={`${id}-file`} value={fileHash} disabled={!active} onChange={(event) => chooseFile(event.target.value)}>
             {fileHash === "" && <option value="" />}
             {FILES.map(([hash, file]) => <option key={hash} value={hash}>{file.review.name}</option>)}
           </select>
@@ -227,9 +229,9 @@ export function Editor() {
         <form onSubmit={(event) => { event.preventDefault(); void load(); }}>
           <label htmlFor={`${id}-own`}>{e.own}</label>
           <div className="actions">
-            <input id={`${id}-own`} className="mono" value={own} spellCheck={false} autoCapitalize="characters" autoComplete="off"
+            <input id={`${id}-own`} className="mono" value={own} disabled={!active} spellCheck={false} autoCapitalize="characters" autoComplete="off"
               aria-invalid={message !== null} aria-describedby={message ? `${id}-message` : undefined} onChange={(event) => setOwn(event.target.value)} />
-            <button type="submit" disabled={loading}>{loading ? e.loading : e.load}</button>
+            <button type="submit" disabled={!active || loading}>{loading ? e.loading : e.load}</button>
           </div>
           <div role="alert">{message && <p id={`${id}-message`} className="problem">{message === "network" ? t.problems.network : e[message]}</p>}</div>
         </form>

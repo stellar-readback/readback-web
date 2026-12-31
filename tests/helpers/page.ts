@@ -95,6 +95,14 @@ export const test = base.extend<{ net: Net; errors: string[] }>({
 });
 export { expect } from "@playwright/test";
 
+/** Gives the files with the code of the page late, as on a slow connection. */
+export async function slowCode(page: Page): Promise<void> {
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await new Promise((resolve) => { setTimeout(resolve, 1_500); });
+    await route.fallback();
+  });
+}
+
 /** Opens the page and waits for the first example, so that the page reacts to input. */
 export async function open(page: Page): Promise<void> {
   await page.goto("/");
