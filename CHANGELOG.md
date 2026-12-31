@@ -13,3 +13,5 @@
 - Overly long text is refused immediately without storing or sending it.
 - The page asks before it sends a transaction hash, because a private key can look the same.
 - The page says beside a value that it is 0, the largest number, or a time in the past.
+- Contract interfaces are split into `data/interfaces.json` and loaded lazily only on `/editor`, while offline examples embed their own interfaces in `data/examples.json` so the Check page bundle drops ~152 KB.
+- CI checks out and builds `readback-labels` so the label-bundle parity test runs automatically, and installs Chromium, Firefox, and WebKit for Playwright.

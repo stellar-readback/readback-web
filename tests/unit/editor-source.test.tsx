@@ -5,12 +5,15 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sha256 } from "../../../readback-core/tests/helpers/build.ts";
 import { specFromText } from "../../lib/draft.ts";
+import { loadInterfaces } from "../../lib/interfaces.ts";
 import { LABELS } from "../../lib/labels.ts";
 import { MESSAGES } from "../../lib/messages.ts";
 
+const INTERFACES = await loadInterfaces();
 const PAIR = Object.entries(LABELS).find(([, file]) => file.review.name === "Soroswap pair token");
 if (!PAIR) throw new Error("Soroswap pair token label file is missing");
 const [PAIR_HASH, PAIR_FILE] = PAIR;
+const PAIR_SPEC = INTERFACES[PAIR_HASH] ?? [];
 const LISTED = PAIR_FILE.review.contracts[0] ?? "";
 const UNLISTED = StrKey.encodeContract(Buffer.from(sha256("an unlisted contract with pair wasm"), "hex"));
 
@@ -18,7 +21,7 @@ vi.mock("stellar-readback/rpc", () => ({
   createRpcResolver: () => ({
     contract: async (id: string) => {
       if (id === UNLISTED || id === LISTED) {
-        return { kind: "wasm" as const, wasmHash: PAIR_HASH, spec: specFromText(PAIR_FILE.spec) };
+        return { kind: "wasm" as const, wasmHash: PAIR_HASH, spec: specFromText(PAIR_SPEC) };
       }
       return { kind: "unresolved" as const, reason: "contract_unresolved" as const };
     },
@@ -39,7 +42,9 @@ describe("label editor contract selection (WEB-29)", () => {
     // Pick a different project first so a stale selection cannot pass by accident.
     const otherHash = Object.keys(LABELS).find((hash) => hash !== PAIR_HASH) ?? "";
     fireEvent.change(choose, { target: { value: otherHash } });
-    expect(choose.value).toBe(otherHash);
+    await waitFor(() => {
+      expect(choose.value).toBe(otherHash);
+    });
 
     fireEvent.change(screen.getByLabelText(e.own), { target: { value: UNLISTED } });
     fireEvent.click(screen.getByRole("button", { name: e.load }));

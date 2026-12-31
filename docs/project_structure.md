@@ -39,8 +39,9 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── ClassicOperation.tsx   One explained classic operation with cautions
 │   └── Conditions.tsx         Fee, memo, time/ledger/sequence limits and extra signers
 ├── data/
-│   ├── labels.json            Copy of the bundle of readback-labels
-│   └── examples.json          Three examples, with recorded contract data
+│   ├── labels.json            Copy of descriptors, reviews, phrases and tokens from readback-labels
+│   ├── interfaces.json        Contract interfaces from readback-labels, loaded lazily by /editor
+│   └── examples.json          Three examples, with recorded contract data and interfaces
 ├── docs/
 │   ├── Constraints.md         What an agent must not touch in this repo
 │   └── project_structure.md   This file
@@ -58,13 +59,13 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── settings.ts            Language and network, in browser storage
 │   ├── payer.ts               Compares the approving account (`authAddress`) with the operation source
 │   ├── facts.ts               Facts about extreme values, beside the value
-│   └── interfaces.ts          Scaffold: contract interfaces for the editor only
+│   └── interfaces.ts          Lazy loader for data/interfaces.json, used only by /editor
 ├── next.config.ts             Security policy and headers
 ├── package.json
 ├── package-lock.json
 ├── playwright.config.ts       Browser tests: desktop, 320 px, dark
 ├── scripts/
-│   ├── labels.ts              Copies the bundle to data/labels.json
+│   ├── labels.ts              Splits the bundle into data/labels.json and data/interfaces.json
 │   └── examples.ts            Makes data/examples.json from mainnet
 ├── tests/
 │   ├── e2e/                   Browser tests
@@ -81,7 +82,7 @@ Do not edit these by hand.
 
 | Path | Made by | In git |
 |---|---|---|
-| `data/labels.json` | `npm run bundle` in `readback-labels`, then `npm run labels` here | Yes |
+| `data/labels.json`, `data/interfaces.json` | `npm run bundle` in `readback-labels`, then `npm run labels` here | Yes |
 | `data/examples.json` | `npm run examples`. It reads from mainnet | Yes |
 | `.next/`, `next-env.d.ts` | `npm run build` or `npm run dev` | No |
 | `test-results/` | `npm run test:e2e`, for a failed test | No |
@@ -116,8 +117,6 @@ Use these steps to start such a task:
 
 | Path | Task | State |
 |---|---|---|
-| `lib/interfaces.ts` | WEB-22 | scaffold |
-| `tests/unit/interfaces.test.ts` | WEB-22 | scaffold |
 | `tests/e2e/README.md` | WEB-10, WEB-11, WEB-15, WEB-21 | scaffold |
 
 ### Tasks with no new file

@@ -18,7 +18,7 @@ If a task belongs to a different repo, add it to the roadmap of that repo.
 
 ## Status
 
-Tasks of this repo: 16 done / 29 total. M0 is not in the count.
+Tasks of this repo: 18 done / 29 total. M0 is not in the count.
 
 ## M0: Done
 
@@ -135,8 +135,9 @@ People check the labels and the words, and the tests cover more cases.
   - Owner: agent, after a person agrees. Size: medium. Depends on: nothing.
   - Done when: All points in "Done when" of the GitHub issue are complete.
   - Scaffold: `tests/e2e/README.md`
+  - Complete: CI installs Chromium, Firefox, and WebKit (`npx playwright install --with-deps chromium firefox webkit`). Remains: full Playwright run verification across all three browsers after Q/A updates test helpers for WEB-22.
 
-- [ ] **WEB-16: Compare the label data with `readback-labels` in CI**
+- [x] **WEB-16: Compare the label data with `readback-labels` in CI**
   - What: Get `readback-labels` in CI, make the bundle, and let the test run. Decide between the newest version and a fixed commit.
   - Why: The test is skipped in CI, so an old copy can become public. See [B11](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#121-what-would-break), [R35](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements), [web issue 2](https://github.com/stellar-readback/readback-web/issues/2).
   - Owner: agent, after a person agrees. Size: small. Depends on: [CORE-1](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m1-correct-and-honest-results).
@@ -173,12 +174,11 @@ People check the labels and the words, and the tests cover more cases.
   - Done when: A browser test cancels a slow reading. No request starts after that, and the text is still in the field.
   - Scaffold: `tests/e2e/README.md`
 
-- [ ] **WEB-22: Load the contract interfaces only when they are necessary**
+- [x] **WEB-22: Load the contract interfaces only when they are necessary**
   - What: Put the interfaces in a separate file for the label editor, and the one that an example needs with the example data.
   - Why: They are 155 KB of the 224 KB of label data. The Check page needs them for only one example. See [O5](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#123-what-is-overengineered).
   - Owner: agent. Size: small. Depends on: WEB-16.
   - Done when: The Check page does not load the interfaces, and the three examples still work with no network.
-  - Scaffold: `lib/interfaces.ts`, `tests/unit/interfaces.test.ts`
 
 - [ ] **WEB-23: Show facts about extreme values**
   - What: Decide which facts need only the value, and which need the meaning of a field. Then show, for example, "in the past" or "no practical limit". Give no advice.
@@ -242,3 +242,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-30 | WEB-2..6, WEB-9 | Done. Kept raw call visible alongside network error alert on RPC failure (WEB-2), showed token/label source failure messages in 3 languages (WEB-3), counted hidden members and excluded out-of-bounds list fields from omitted counts (WEB-4), added different-payer caution via `lib/payer.ts` (WEB-5), kept unverified token marks and unknown Stellar issuers in sentences (WEB-6), and displayed the asset in both sentence and visible fields for `Add trustline` (WEB-9) |
 | 2026-12-30 | WEB-10..13 | Done. Added `components/Conditions.tsx` showing fee, fee-bump payer/inner fee, memo, time/ledger/sequence limits and extra signers in 3 languages (WEB-10), added `components/ClassicOperation.tsx` for explained classic operations with account-control/merge cautions and collapsible raw details (WEB-11), rendered recursive permission delegates in `components/Call.tsx` (WEB-12), and verified synced `LABELS-2` intent sentences distinguish lending pool actions (WEB-13) |
 | 2026-12-30 | WEB-23 | Facts beside a value: 0, the largest number, and a time in the past. The end ledger remains. The secret tests also use the shared list of CLI-25 |
+| 2026-12-31 | WEB-15, WEB-16, WEB-22 | Done WEB-16 (CI checks out and builds `readback-labels`, documented in `README.md`) and WEB-22 (split `data/interfaces.json`, lazy-loaded via `lib/interfaces.ts` in `Editor.tsx`, embedded swap spec in `data/examples.json`). Updated CI to install `chromium firefox webkit` for WEB-15 (left unticked pending Q/A verification) |

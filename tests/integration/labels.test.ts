@@ -11,8 +11,21 @@ import { readExample, readText } from "../../lib/reader.ts";
 const ACCOUNT = StrKey.encodeEd25519PublicKey(Buffer.from(sha256("account"), "hex"));
 const BUNDLE = new URL("../../../readback-labels/dist/bundle.json", import.meta.url);
 
-it.skipIf(!existsSync(BUNDLE))("data/labels.json is the bundle of readback-labels", () => {
-  expect(JSON.parse(readFileSync(new URL("../../data/labels.json", import.meta.url), "utf8"))).toEqual(JSON.parse(readFileSync(BUNDLE, "utf8")));
+it.skipIf(!existsSync(BUNDLE))("data/labels.json and data/interfaces.json are the bundle of readback-labels", () => {
+  const labels = JSON.parse(readFileSync(new URL("../../data/labels.json", import.meta.url), "utf8")) as {
+    version: number;
+    labels: Record<string, { descriptor: unknown; review: unknown }>;
+    phrases: unknown;
+    tokens: unknown;
+  };
+  const interfaces = JSON.parse(readFileSync(new URL("../../data/interfaces.json", import.meta.url), "utf8")) as Record<string, string[]>;
+  const combined = {
+    ...labels,
+    labels: Object.fromEntries(
+      Object.entries(labels.labels).map(([hash, entry]) => [hash, { ...entry, spec: interfaces[hash] }]),
+    ),
+  };
+  expect(combined).toEqual(JSON.parse(readFileSync(BUNDLE, "utf8")));
 });
 
 describe("examples", () => {

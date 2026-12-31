@@ -79,30 +79,38 @@ test("light and dark have different colors", async ({ page }) => {
   expect(await color("dark")).toBeLessThan(100);
 });
 
+// On macOS, WebKit requires Option+Tab (Alt+Tab) to move focus to links and buttons unless Full Keyboard Access is on.
+const tabKey = (browserName: string, reverse = false): string => {
+  const base = process.platform === "darwin" && browserName === "webkit" ? "Alt+Tab" : "Tab";
+  return reverse ? `Shift+${base}` : base;
+};
+
 test.describe("with only the keyboard", () => {
-  test("the skip link, the field, the button and the result", async ({ page }) => {
+  test("the skip link, the field, the button and the result", async ({ page, browserName }) => {
     const t = MESSAGES.en;
+    const tab = tabKey(browserName);
     await open(page);
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     const skip = page.getByRole("link", { name: t.skip });
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport();
     await page.keyboard.press("Enter");
     await expect(page.locator("#content")).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(page.locator("#input")).toBeFocused();
     await page.keyboard.insertText(envelope([invokeOp(send(USDC_SAC))]));
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tab);
     await expect(page.getByRole("button", { name: t.check.button })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#reading")).toBeFocused();
-    await page.keyboard.press("Shift+Tab"); // back to the last example
+    await page.keyboard.press(tabKey(browserName, true)); // back to the last example
     await expect(page.getByRole("button", { name: t.check.example.unknown })).toBeFocused();
     await page.keyboard.press("Space");
     await expect(page.getByText(t.result.notExplained, { exact: true })).toBeVisible();
   });
 
-  test("each control has a visible focus mark", async ({ page }) => {
+  test("each control has a visible focus mark", async ({ page, browserName }) => {
+    const tab = tabKey(browserName);
     for (const path of ["/", "/editor", "/learn"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -110,7 +118,7 @@ test.describe("with only the keyboard", () => {
       const seen: string[] = [];
       const hidden: string[] = [];
       for (let step = 0; step < Math.min(total + 8, 60); step++) {
-        await page.keyboard.press("Tab");
+        await page.keyboard.press(tab);
         const state = await page.evaluate(() => {
           const element = document.activeElement;
           if (!element || element === document.body) return null;
