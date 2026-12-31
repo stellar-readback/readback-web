@@ -25,7 +25,7 @@ Tasks of this repo: 21 done / 29 total. M0 is not in the count.
 - [x] The page reads a transaction, a permission or a transaction hash. It has three examples that need no network.
 - [x] The label editor and the Learn page work.
 - [x] The page has English, Spanish and French texts. No person has reviewed the translations.
-- [x] The browser tests use Chromium only. The page has no public address.
+- [x] The browser tests use Chromium only. The page has no public address. (It has one now: see the change log.)
 
 ## M1: Correct and honest results
 
@@ -246,3 +246,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-31 | WEB-17 | Prepared: the page announces cautions before the values, each permission is a heading, and `docs/screen-reader-test.md` has the test steps. The task stays open, because a person must do the test. CI now limits the time of the browser download |
 | 2026-12-31 | [LABELS-12](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md) | Updated the labels with a corrected Spanish term. The task stays open |
 | 2026-12-31 | WEB-24, WEB-26 | Prepared the configuration: `scripts/host-install.sh`, `vercel.json` and `docs/hosting.md`. A build with the Vercel tool passes, with the security headers in its output. The tasks stay open, because a person must choose the host, make the account and start the first deployment |
+| 2026-12-31 | WEB-24, WEB-26 | The project owner chose the free plan of Vercel. The page is online at <https://stellar-readback.vercel.app>. Checked there: HTTPS, the security headers, three examples and one pasted transaction. WEB-24 stays open for D16. WEB-26 stays open because its reviews and WEB-25 are not complete |

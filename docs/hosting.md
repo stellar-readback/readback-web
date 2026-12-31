@@ -1,6 +1,6 @@
 # Put the page online
 
-This guide is for the owner of the project. The page is not online yet.
+This guide is for the owner of the project. The page is online at <https://stellar-readback.vercel.app>, on the free plan of Vercel. The labels and translations there are drafts.
 
 The page has no server code that reads a transaction. A host only sends the files, with the security headers of `next.config.ts`.
 
@@ -11,32 +11,35 @@ The page has no server code that reads a transaction. A host only sends the file
 - Use Node 22.18 or later.
 - Add no analytics, no error reporting and no other script. See WEB-D1 in [Constraints.md](Constraints.md).
 
-`vercel.json` has these settings for Vercel. We tested the build with the Vercel command line tool on a computer, with no account. No host has run it yet.
+`vercel.json` has these settings for Vercel. The first deployment used these settings.
 
-## Before you start
+## Decisions that are still open
 
 These tasks in [ROADMAP.md](../ROADMAP.md) need a decision from you:
 
-- WEB-24: the host. Read its terms. For example, the free plan of Vercel is only for personal or non-commercial use.
+- WEB-24: the owner chose Vercel. Its free plan is only for personal or non-commercial use. Confirm that the project agrees with this rule, and confirm or replace D16 (Next.js).
 - WEB-25: the network servers. The operator of a server sees the contract IDs and the internet address of each reader.
-- WEB-26 also depends on reviews by people (WEB-14, WEB-17, WEB-18 and LABELS-9). If you publish before them, the page must continue to say that the labels and translations are not reviewed.
+- WEB-26 also depends on reviews by people (WEB-14, WEB-17, WEB-18 and LABELS-9). The page is online before them, so it must continue to say that the labels and translations are not reviewed.
 
-## Steps for Vercel
+## Put a new version online
 
-1. Sign in to Vercel with the GitHub account that manages the organization.
-2. Select "Add New", then "Project", and import `readback-web`. Give Vercel access to this repo only.
-3. Change no build setting, and add no environment variable. `vercel.json` has the settings.
-4. Do not turn on "Web Analytics" or "Speed Insights".
-5. Select "Deploy".
-
-After that, each change on `main` starts a new deployment. It uses the newest `main` of `readback-core`. A change in `readback-core` only does not start one: select "Redeploy".
-
-## Checks after each first deployment on a host
-
-Replace the address with yours:
+The Vercel project `stellar-readback` is not connected to GitHub, so a merge does not change the page. Use a clean copy of `main`, because the script does not run beside your own `readback-core`:
 
 ```sh
-curl -sI https://example.org/ | grep -iE "content-security-policy|referrer-policy|x-content-type-options"
+git clone https://github.com/stellar-readback/readback-web.git new-folder/readback-web
+cd new-folder/readback-web
+vercel link --project stellar-readback
+vercel deploy --prod
+```
+
+To make this automatic, connect the project to this repo in the Git settings of the project on Vercel. Give Vercel access to this repo only. Then each change on `main` starts a deployment. A change in `readback-core` only does not start one: select "Redeploy".
+
+Do not turn on "Web Analytics" or "Speed Insights", and add no environment variable.
+
+## Checks after each deployment
+
+```sh
+curl -sI https://stellar-readback.vercel.app/ | grep -iE "content-security-policy|referrer-policy|x-content-type-options"
 ```
 
 - The three headers are there on `/`, `/editor` and `/learn`.

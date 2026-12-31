@@ -4,6 +4,8 @@ Your wallet asks you to sign something, and you do not understand it. Copy it, p
 
 > Send 25 USDC to GDEZZ…6V2X6
 
+Open the page: <https://stellar-readback.vercel.app>. It is a draft: no person has reviewed the labels or the translations.
+
 If the page cannot explain a step, it says so clearly. Then you know that you must stop and ask.
 
 ## The pages
