@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useId } from "react";
 import type { AuthEntryView, AuthNodeView, DelegateView, InvocationView, Line } from "stellar-readback";
 import { findFacts, findLedgerFact, isEndLedgerLine, ReadLedger, ReadTime } from "@/lib/facts";
 import { type LabelSource, labelSource } from "@/lib/label-source";
@@ -96,16 +96,17 @@ export function Strip({
   view, step, review, operationSource,
 }: { view: InvocationView; step?: string; review?: Review; operationSource?: string }) {
   const { t, pack } = useSettings();
+  const name = useId();
   const source = view.described && review ? labelSource(view.contract, review) : undefined;
   const unknown = gaps(view, t, pack, source, operationSource);
   return (
-    <article className="strip" data-described={view.described}>
+    <article className="strip" aria-labelledby={name} data-described={view.described}>
       <div className="holder">
         <strong>{view.described ? t.result.explained : t.result.notExplained}</strong>
         {step && <span>{step}</span>}
       </div>
       <div className="paper">
-        <p className="sentence" data-testid="sentence">{sentence(view, pack)}</p>
+        <h3 id={name} className="sentence" data-testid="sentence">{sentence(view, pack)}</h3>
         {view.described && <Lines lines={visibleFields(view)} translate />}
         <section className="gaps">
           <h3>{t.result.unknownTitle}</h3>

@@ -18,3 +18,5 @@
 - Added a Cancel button while a reading is in flight (`WEB-21`), aborting open RPC requests while keeping the pasted text intact.
 - Added factual end-ledger notes (in the past / approximate time from now, in English, Spanish, and French) beside `Expires (ledger)` fields and permission expiration ledgers for live transactions (`WEB-23`).
 - On a slow connection, the page no longer loses a pasted text, a click or a selection that comes before the page is active.
+- The sentence of each step is now a heading, so a person who uses a screen reader can move to it.
+- New label data: a flash loan says that the part that is not repaid stays as a debt, and a lending pool says that the sentence shows action 1.

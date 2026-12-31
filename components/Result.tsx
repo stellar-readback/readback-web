@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { OperationView } from "stellar-readback";
 import { ReadLedger, ReadTime } from "@/lib/facts";
 import type { Reading } from "@/lib/reader";
@@ -12,14 +13,15 @@ const DANGER = new Set(["accountMerge", "setOptions"]);
 
 function OtherOperation({ operation, step }: { operation: OperationView; step?: string }) {
   const { t } = useSettings();
+  const name = useId();
   const { type } = operation;
-  const name = type === "invokeHostFunction" ? t.result.upload
+  const text = type === "invokeHostFunction" ? t.result.upload
     : Object.hasOwn(t.result.operation, type) ? t.result.operation[type] : `${t.result.otherOperation} ${type}`;
   return (
-    <article className="strip" data-described="false">
+    <article className="strip" aria-labelledby={name} data-described="false">
       <div className="holder"><strong>{t.result.notExplained}</strong>{step && <span>{step}</span>}</div>
       <div className="paper">
-        <p className="sentence" data-testid="sentence">{name}</p>
+        <h3 id={name} className="sentence" data-testid="sentence">{text}</h3>
         <section className="gaps">
           <h3>{t.result.unknownTitle}</h3>
           <p>{DANGER.has(type) ? t.result.danger : t.result.unexplained}</p>
