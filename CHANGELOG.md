@@ -29,3 +29,4 @@
 - An operation type that this version does not know shows its raw contents.
 - A pasted transaction says that the reader selected the network, because the transaction does not name it.
 - A permission with no proof of who must approve has its own caution. Before, the page said that it did not know the step, also when it explained the same call.
+- Label data for 22 label files.
