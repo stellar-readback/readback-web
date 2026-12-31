@@ -12,8 +12,9 @@ export const [ALICE, BOB, CAROL] = [person("alice"), person("bob"), person("caro
 export const keyBytes = (id: string): Buffer => Buffer.from(StrKey.decodeEd25519PublicKey(id));
 
 interface Pack { intents: Record<string, { title: string; sentence?: string }>; labels: Record<string, string> }
-interface LabelFile { descriptor: { functions: Record<string, { fields?: { path: (string | number)[] }[] }> }; review: { name: string; contracts: string[] }; spec: string[] }
+interface LabelFile { descriptor: { functions: Record<string, { fields?: { path: (string | number)[] }[] }> }; review: { name: string; contracts: string[] } }
 export const LABELS = JSON.parse(readFileSync(new URL("../../data/labels.json", import.meta.url), "utf8")) as { labels: Record<string, LabelFile>; phrases: Record<"en" | "es" | "fr", Pack> };
+const INTERFACES = JSON.parse(readFileSync(new URL("../../data/interfaces.json", import.meta.url), "utf8")) as Record<string, string[]>;
 
 /** The sentence that the phrase pack gives for these values. */
 export function phrase(locale: "en" | "es" | "fr", intent: string, values: Record<string, string>): string {
@@ -34,11 +35,12 @@ export function labelFile(name: string): { hash: string; file: LabelFile } {
 
 /** Puts a contract on the fake network with the hash and the interface of a real one. */
 export function deploy(ledger: FakeLedger, contract: string, name: string): void {
-  const { hash, file } = labelFile(name);
+  const { hash } = labelFile(name);
   const fixture = new URL(`../fixtures/wasm/${hash}.wasm`, import.meta.url);
+  const spec = INTERFACES[hash] ?? [];
   const code = existsSync(fixture)
     ? new Uint8Array(readFileSync(fixture))
-    : wasmWithSpec(file.spec.map((entry) => xdr.ScSpecEntry.fromXdr(entry, "base64") as xdr.ScSpecEntry));
+    : wasmWithSpec(spec.map((entry) => xdr.ScSpecEntry.fromXdr(entry, "base64") as xdr.ScSpecEntry));
   ledger.code(code, hash);
   ledger.instance(contract, { wasm: hash });
 }

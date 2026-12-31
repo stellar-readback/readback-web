@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   type DescriptorDocument, type FieldDescriptor, type FormatName, type FunctionDescriptor, type InvocationView, parseDescriptor, validateDescriptor,
 } from "stellar-readback";
@@ -7,6 +7,7 @@ import { createRpcResolver } from "stellar-readback/rpc";
 import {
   type Contract, openContract, pathToText, preview, specFromText, textToPath, textToWords, withFormat, wordsToText,
 } from "@/lib/draft";
+import { type Interfaces, loadInterfaces } from "@/lib/interfaces";
 import { labelSource } from "@/lib/label-source";
 import { LABELS } from "@/lib/labels";
 import { NETWORKS } from "@/lib/networks";
@@ -25,9 +26,10 @@ function openWork(id: string, hash: string, entries: Contract["entries"]): Work 
   return { contract, document, fn: Object.keys(document.functions)[0] ?? contract.functions[0]?.name ?? "" };
 }
 
-function openFile(hash: string): Work | null {
-  const file = LABELS[hash];
-  return file ? openWork(file.review.contracts[0] ?? "", hash, specFromText(file.spec)) : null;
+function openFile(hash: string, interfaces: Interfaces): Work | null {
+  const file = Object.hasOwn(LABELS, hash) ? LABELS[hash] : undefined;
+  const spec = Object.hasOwn(interfaces, hash) ? interfaces[hash] : undefined;
+  return file && spec ? openWork(file.review.contracts[0] ?? "", hash, specFromText(spec)) : null;
 }
 
 /** Keeps the text of the person, because a half-written line has no place in the document. */
@@ -106,13 +108,28 @@ export function Editor() {
   const { t, network } = useSettings();
   const e = t.editor;
   const id = useId();
-  const [work, setWork] = useState<Work | null>(() => openFile(FILES[0]?.[0] ?? ""));
+  const [interfaces, setInterfaces] = useState<Interfaces | null>(null);
+  const [work, setWork] = useState<Work | null>(null);
   const [own, setOwn] = useState("");
   const [message, setMessage] = useState<"bad" | "missing" | "noInterface" | "network" | null>(null);
   const [loading, setLoading] = useState(false);
   const [view, setView] = useState<InvocationView | null>(null);
   // React keeps the text of a field by its key, so each field gets a number that stays with it.
   const [keys, setKeys] = useState<number[]>([]);
+  const selectionRef = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    void loadInterfaces().then((loaded) => {
+      if (!active) return;
+      setInterfaces(loaded);
+      if (selectionRef.current === 0) {
+        const first = FILES[0]?.[0];
+        if (first) setWork(openFile(first, loaded));
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const rule = work && Object.hasOwn(work.document.functions, work.fn) ? work.document.functions[work.fn] : undefined;
   const fields = rule?.fields ?? [];
@@ -139,6 +156,17 @@ export function Editor() {
     setKeys([]);
     setMessage(null);
   };
+  const chooseFile = (hash: string): void => {
+    const token = ++selectionRef.current;
+    if (interfaces) {
+      open(openFile(hash, interfaces));
+      return;
+    }
+    void loadInterfaces().then((loaded) => {
+      setInterfaces(loaded);
+      if (selectionRef.current === token) open(openFile(hash, loaded));
+    });
+  };
   const update = (next: FunctionDescriptor | null): void => {
     if (!work) return;
     const functions = { ...work.document.functions };
@@ -159,7 +187,10 @@ export function Editor() {
       const info = await createRpcResolver(NETWORKS[network]).contract(contractId);
       if (info.kind !== "wasm") setMessage("missing");
       else if (!info.spec) setMessage("noInterface");
-      else open(openWork(contractId, info.wasmHash, info.spec));
+      else {
+        selectionRef.current++;
+        open(openWork(contractId, info.wasmHash, info.spec));
+      }
     } catch {
       setMessage("network");
     } finally {
@@ -188,7 +219,7 @@ export function Editor() {
       <section className="source">
         <div>
           <label htmlFor={`${id}-file`}>{e.choose}</label>
-          <select id={`${id}-file`} value={fileHash} onChange={(event) => open(openFile(event.target.value))}>
+          <select id={`${id}-file`} value={fileHash} onChange={(event) => chooseFile(event.target.value)}>
             {fileHash === "" && <option value="" />}
             {FILES.map(([hash, file]) => <option key={hash} value={hash}>{file.review.name}</option>)}
           </select>

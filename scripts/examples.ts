@@ -74,8 +74,8 @@ for (const id of [XLM, USDC, ROUTER, BATCH]) {
   const info = await resolver.contract(id);
   if (info.kind === "stellar_asset") contracts[id] = { asset: info.asset };
   else if (info.kind === "wasm") {
-    // The interface of a contract with a label file is in data/labels.json.
-    contracts[id] = { wasmHash: info.wasmHash, ...(id === BATCH ? { spec: info.spec?.map((entry) => entry.toXdr("base64")) } : {}) };
+    // Store each example's own interface so the Check page does not load data/interfaces.json.
+    contracts[id] = { wasmHash: info.wasmHash, spec: info.spec?.map((entry) => entry.toXdr("base64")) };
   } else throw new Error(`${id} is not on the network.`);
 }
 

@@ -7,7 +7,7 @@ export interface Review {
   status: "draft" | "reviewed";
   source: { url: string | null; evidence: { note: string } };
 }
-export interface LabelFile { descriptor: DescriptorDocument; review: Review; spec: string[] }
+export interface LabelFile { descriptor: DescriptorDocument; review: Review }
 export interface Token { contract: string; symbol: string; asset?: string; home_domain?: string; source: string }
 
 /** The label files, languages and tokens of readback-labels. `npm run labels` updates them. */

@@ -25,7 +25,7 @@ A clear sentence is not a recommendation. Labels are statements by their authors
 
 ## Start it on your computer
 
-This repo uses `readback-core` through `file:../readback-core`. Put the two repos in one parent folder. CI does the same: it checks out `readback-core` from the same GitHub owner into a folder beside this one. The label data is a copy in `data/labels.json`, so `readback-labels` is necessary only to update it.
+This repo uses `readback-core` through `file:../readback-core`. Put the two repos in one parent folder. CI does the same: it checks out `readback-core` and `readback-labels` from the same GitHub owner into sibling folders beside this one. The label data is a copy in `data/labels.json` and `data/interfaces.json`, so `readback-labels` is necessary locally only to update it or run the bundle check.
 
 ```sh
 # in the parent folder of the repos
@@ -51,8 +51,8 @@ You need Node 22.18 or later.
 | `npm run typecheck` | Checks the types (build one time first) |
 | `npm run lint` | Checks the code style |
 | `npm test` | Runs the unit and integration tests |
-| `npm run test:e2e` | Runs the browser tests. First run `npx playwright install chromium` |
-| `npm run labels` | Copies the labels from `../readback-labels/dist/bundle.json` |
+| `npm run test:e2e` | Runs the browser tests. First run `npx playwright install chromium firefox webkit` |
+| `npm run labels` | Splits `../readback-labels/dist/bundle.json` into `data/labels.json` and `data/interfaces.json`. CI builds `readback-labels` and checks that both files match the bundle |
 | `npm run examples` | Makes the three examples again, with data from mainnet |
 
 The network servers are in `lib/networks.ts`. The site has a security policy that lets the browser connect to those servers only.

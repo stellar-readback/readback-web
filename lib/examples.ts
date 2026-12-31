@@ -1,7 +1,6 @@
 import * as xdr from "@stellar/stellar-sdk/xdr";
 import type { ContractInfo, Resolver } from "stellar-readback";
 import recorded from "@/data/examples.json" with { type: "json" };
-import { LABELS } from "./labels.ts";
 
 export type ExampleId = "transfer" | "swap" | "unknown";
 export interface Example { id: ExampleId; xdr: string }
@@ -20,7 +19,7 @@ export const exampleResolver: Resolver = {
     const found = Object.hasOwn(contracts, id) ? contracts[id] : undefined;
     if (!found) return { kind: "unresolved", reason: "contract_unresolved" };
     if ("asset" in found) return { kind: "stellar_asset", asset: found.asset };
-    return { kind: "wasm", wasmHash: found.wasmHash, spec: specOf(found.spec ?? LABELS[found.wasmHash]?.spec ?? []) };
+    return { kind: "wasm", wasmHash: found.wasmHash, spec: specOf(found.spec ?? []) };
   },
   token: async () => [],
 };
