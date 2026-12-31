@@ -243,3 +243,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-31 | WEB-15 | Corrected: the first page and the label editor lost a pasted text, a click or a selection before the code of the page was active. Two WebKit tests failed at times in CI for this reason. The controls are now disabled until then (`lib/active.ts`), with tests |
 | 2026-12-31 | WEB-16 | Updated `data/labels.json`: a permission for `plant` of the KALE farm now has labels |
 | 2026-12-31 | WEB-17 | Prepared: the sentence of each step is now a heading and names its step, with a test. The task stays open, because a person must use a real screen reader |
+| 2026-12-31 | WEB-17 | Prepared: the page announces cautions before the values, each permission is a heading, and `docs/screen-reader-test.md` has the test steps. The task stays open, because a person must do the test. CI now limits the time of the browser download |

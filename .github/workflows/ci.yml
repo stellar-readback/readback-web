@@ -46,7 +46,14 @@ jobs:
       - run: npm run lint
       - run: npm run test:unit
       - run: npm run test:integration
-      - run: npx playwright install --with-deps chromium firefox webkit
+      # The download sometimes stops for a long time, so each try has a time limit.
+      - name: Install the browsers
+        run: |
+          for attempt in 1 2 3; do
+            timeout 240 npx playwright install --with-deps chromium firefox webkit && exit 0
+            echo "::warning::Try ${attempt} to install the browsers failed."
+          done
+          exit 1
       - run: npm run test:e2e
       - name: Warn if ROADMAP.md was not updated
         if: github.event_name == 'pull_request'

@@ -5,6 +5,7 @@ import { type LabelSource, labelSource } from "@/lib/label-source";
 import type { Review } from "@/lib/labels";
 import { gaps, issuedAmount, labelText, sentence, valueText } from "@/lib/present";
 import { useSettings } from "@/lib/settings";
+import { NotesAhead } from "./NotesAhead";
 
 const isLong = (value: string): boolean => /\S{24}/.test(value) || /^[{["]/.test(value);
 
@@ -64,7 +65,10 @@ export function Raw({ view, open = false }: { view: Pick<InvocationView, "raw"> 
   ];
   return (
     <details className="raw" open={open}>
-      <summary>{t.result.raw}</summary>
+      <summary>
+        {t.result.raw}
+        {view.functionName !== undefined && <span className="visually-hidden">{view.functionName}</span>}
+      </summary>
       <p>{t.result.rawLead}</p>
       <Lines lines={[...head, ...view.raw]} />
       {view.raw.length === 0 && <p>{t.result.noArguments}</p>}
@@ -107,6 +111,7 @@ export function Strip({
       </div>
       <div className="paper">
         <h3 id={name} className="sentence" data-testid="sentence">{sentence(view, pack)}</h3>
+        {view.described && <NotesAhead count={unknown.length} />}
         {view.described && <Lines lines={visibleFields(view)} translate />}
         <section className="gaps">
           <h3>{t.result.unknownTitle}</h3>
@@ -128,7 +133,8 @@ function Node({ node, sources }: { node: AuthNodeView; sources?: ReadonlyMap<str
   return (
     <li>
       <div className="node" data-described={isCall && invocation.described}>
-        <p className="node-sentence">{isCall ? sentence(invocation, pack) : t.result.creation}</p>
+        <h4 className="node-sentence">{isCall ? sentence(invocation, pack) : t.result.creation}</h4>
+        {isCall && invocation.described && <NotesAhead count={unknown.length} />}
         {isCall && invocation.described && <Lines lines={visibleFields(invocation)} translate />}
         {unknown.map((text) => <p key={text}>{text}</p>)}
         {source && <Origin source={source} />}

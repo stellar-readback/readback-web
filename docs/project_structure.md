@@ -35,6 +35,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── Call.tsx               One call, and the permission tree
 │   ├── Editor.tsx             The label editor
 │   ├── Lessons.tsx            The Learn text
+│   ├── NotesAhead.tsx         Tells a person who listens that cautions come after the values
 │   ├── NetworkNote.tsx        Shows the network that a result used
 │   ├── ClassicOperation.tsx   One explained classic operation with cautions
 │   └── Conditions.tsx         Fee, memo, time/ledger/sequence limits and extra signers
@@ -44,7 +45,8 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   └── examples.json          Three examples, with recorded contract data and interfaces
 ├── docs/
 │   ├── Constraints.md         What an agent must not touch in this repo
-│   └── project_structure.md   This file
+│   ├── project_structure.md   This file
+│   └── screen-reader-test.md  Steps and report form for a test with a screen reader
 ├── eslint.config.js           Lint rules
 ├── lib/                       Logic with no page elements
 │   ├── input.ts               Kind of the pasted text, secrets
