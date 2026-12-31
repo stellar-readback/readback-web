@@ -52,6 +52,17 @@ for (const locale of locales) {
   });
 }
 
+test("a screen reader can move to the sentence of each step", async ({ page }) => {
+  await open(page);
+  await read(page, CALL);
+  await expect(page.getByTestId("sentence")).toHaveCount(2);
+  const sentences = await page.getByTestId("sentence").allTextContents();
+  for (const name of new Set(sentences)) {
+    await expect(page.getByRole("heading", { name, exact: true, level: 3 }).first()).toBeVisible();
+    await expect(page.getByRole("article", { name, exact: true }).first()).toBeVisible();
+  }
+});
+
 test("an error message has no accessibility error and fits the width", async ({ page }) => {
   await open(page);
   await read(page, "hello");

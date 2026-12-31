@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { AccountChange, AssetView, ExplainedOperation, TrustLimit } from "stellar-readback";
 import { sameCode, tokenForAsset } from "@/lib/labels";
 import type { Messages } from "@/lib/messages";
@@ -198,15 +198,16 @@ function buildView(explanation: ExplainedOperation, t: Messages): { sentence: st
 
 export function ClassicOperation({ explanation, step }: { explanation: ExplainedOperation; step?: string }) {
   const { t } = useSettings();
+  const name = useId();
   const { sentence, rows, cautions } = buildView(explanation, t);
   return (
-    <article className="strip" data-described="true">
+    <article className="strip" aria-labelledby={name} data-described="true">
       <div className="holder">
         <strong>{t.result.explained}</strong>
         {step && <span>{step}</span>}
       </div>
       <div className="paper">
-        <p className="sentence" data-testid="sentence">{sentence}</p>
+        <h3 id={name} className="sentence" data-testid="sentence">{sentence}</h3>
         <dl className="lines">
           {rows.map((row, index) => (
             <div key={index} className={row.wide ? "wide" : undefined}>
