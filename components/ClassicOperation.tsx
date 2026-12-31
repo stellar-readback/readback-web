@@ -1,35 +1,11 @@
-import { type ReactNode, useId } from "react";
-import type { AccountChange, AssetView, ExplainedOperation, TrustLimit } from "stellar-readback";
-import { sameCode, tokenForAsset } from "@/lib/labels";
+import { useId } from "react";
+import type { AccountChange, ExplainedOperation, TrustLimit } from "stellar-readback";
 import type { Messages } from "@/lib/messages";
 import { shorten } from "@/lib/present";
 import { useSettings } from "@/lib/settings";
+import { AmountDetail, amountShort, AssetDetail, assetShort, type FieldRow, issuerCaution, type OperationParts } from "./classic-parts";
+import { offerParts, pathPaymentParts } from "./exchange-parts";
 import { NotesAhead } from "./NotesAhead";
-
-interface FieldRow {
-  label: string;
-  value: ReactNode;
-  wide?: boolean;
-}
-
-function assetShort(asset: AssetView): string {
-  if (asset.kind === "native") return "XLM";
-  const domain = tokenForAsset(`${asset.code}:${asset.issuer}`)?.home_domain;
-  return domain === undefined ? `${asset.code} (${shorten(asset.issuer)})` : asset.code;
-}
-
-function AssetDetail({ asset, t }: { asset: AssetView; t: Messages }) {
-  if (asset.kind === "native") return <>XLM</>;
-  const domain = tokenForAsset(`${asset.code}:${asset.issuer}`)?.home_domain;
-  return (
-    <>
-      {asset.code}
-      <span className="aside">
-        {domain ? t.result.issuer(domain) : t.result.issuedBy} <code>{asset.issuer}</code>
-      </span>
-    </>
-  );
-}
 
 function formatLimit(limit: TrustLimit, c: Messages["result"]["classic"]): string {
   switch (limit.kind) {
@@ -80,37 +56,33 @@ function changeRow(change: AccountChange, t: Messages): FieldRow {
   }
 }
 
-function issuerCaution(asset: AssetView, t: Messages): string | null {
-  if (asset.kind !== "issued") return null;
-  if (tokenForAsset(`${asset.code}:${asset.issuer}`)?.home_domain !== undefined) return null;
-  const known = sameCode(asset.code);
-  return known?.home_domain ? t.result.otherIssuer(asset.code, known.home_domain) : null;
-}
-
-function buildView(explanation: ExplainedOperation, t: Messages): { sentence: string; rows: FieldRow[]; cautions: string[] } {
+/** Null for a type that a newer core explains and this page does not know. The page then shows the raw contents. */
+export function operationParts(explanation: ExplainedOperation, t: Messages): OperationParts | null {
   const c = t.result.classic;
   switch (explanation.kind) {
     case "payment": {
-      const amountShort = `${explanation.amount.formatted} ${assetShort(explanation.amount.asset)}`;
       const caution = issuerCaution(explanation.amount.asset, t);
       return {
-        sentence: c.payment(amountShort, shorten(explanation.to.address)),
+        sentence: c.payment(amountShort(explanation.amount), shorten(explanation.to.address)),
         rows: [
           { label: c.from, value: <code>{explanation.from.address}</code>, wide: true },
           { label: c.to, value: <code>{explanation.to.address}</code>, wide: true },
           {
             label: c.amount,
-            value: (
-              <>
-                {explanation.amount.formatted} <AssetDetail asset={explanation.amount.asset} t={t} />
-              </>
-            ),
+            value: <AmountDetail amount={explanation.amount} t={t} />,
             wide: explanation.amount.asset.kind === "issued",
           },
         ],
         cautions: caution === null ? [] : [caution],
       };
     }
+    case "pathPaymentStrictSend":
+    case "pathPaymentStrictReceive":
+      return pathPaymentParts(explanation, t);
+    case "manageSellOffer":
+    case "manageBuyOffer":
+    case "createPassiveSellOffer":
+      return offerParts(explanation, t);
     case "createAccount":
       return {
         sentence: c.createAccount(`${explanation.startingBalance.formatted} XLM`, shorten(explanation.newAccount)),
@@ -194,13 +166,15 @@ function buildView(explanation: ExplainedOperation, t: Messages): { sentence: st
         ],
         cautions: [t.result.danger],
       };
+    default:
+      return null;
   }
 }
 
-export function ClassicOperation({ explanation, step }: { explanation: ExplainedOperation; step?: string }) {
+export function ClassicOperation({ parts, step }: { parts: OperationParts; step?: string }) {
   const { t } = useSettings();
   const name = useId();
-  const { sentence, rows, cautions } = buildView(explanation, t);
+  const { sentence, rows, cautions } = parts;
   return (
     <article className="strip" aria-labelledby={name} data-described="true">
       <div className="holder">

@@ -1,4 +1,5 @@
 import type { ExampleId } from "./examples.ts";
+import { exchangeEn, exchangeEs, exchangeFr, type ExchangeMessages } from "./exchange-messages.ts";
 import type { Problem } from "./reader.ts";
 
 export type Locale = "en" | "es" | "fr";
@@ -20,7 +21,7 @@ export interface Messages {
   problems: Record<Problem, string>;
   result: {
     title: string; explained: string; notExplained: string; step: (n: number, all: number) => string;
-    network: (name: string) => string;
+    network: (name: string) => string; networkChoice: string;
     failed: (ledger: number) => string; done: (ledger: number) => string;
     from: string; feeFrom: string; details: string; contract: string; asset: string; function: string;
     unknownTitle: string; allKnown: string; notesAhead: (n: number) => string;
@@ -30,7 +31,7 @@ export interface Messages {
     ledgerFact: { past: string; approx: (seconds: number) => string };
     differentPayer: (payer: string) => string;
     otherIssuer: (code: string, domain: string) => string; issuer: (domain: string) => string; issuedBy: string;
-    unexplained: string; checkNetwork: string; danger: string; operation: Record<string, string>; otherOperation: string; upload: string;
+    unexplained: string; noApprovalProof: string; checkNetwork: string; danger: string; operation: Record<string, string>; otherOperation: string; upload: string;
     labels: (name: string) => string; labelsSameCode: string; otherContract: string; draft: string; source: string;
     permissions: string; permissionsLead: string; noPermissions: string; by: string; unnamed: string; below: string; delegates: string;
     creation: string; expires: (ledger: number) => string; oldType: string;
@@ -46,6 +47,7 @@ export interface Messages {
       signerKind: Record<"ed25519" | "pre_auth_tx" | "hash_x" | "signed_payload", string>;
     };
     classic: {
+      exchange: ExchangeMessages;
       payment: (amount: string, to: string) => string;
       createAccount: (amount: string, account: string) => string;
       trustAdd: (asset: string, limit: string) => string;
@@ -133,6 +135,7 @@ const en: Messages = {
     title: "What this transaction does", explained: "Explained", notExplained: "Not explained",
     step: (n, all) => `Step ${n} of ${all}`,
     network: (name) => `Network: ${name}`,
+    networkChoice: "You selected this network. The transaction does not say which network it is for.",
     failed: (ledger) => `This transaction failed in ledger ${ledger}. It did not do what is shown here. Only the fee was paid.`,
     done: (ledger) => `This transaction already ran, in ledger ${ledger}. It cannot be stopped.`,
     from: "Account", feeFrom: "Fee paid by", details: "Details", contract: "Contract", asset: "Asset", function: "Function",
@@ -158,6 +161,7 @@ const en: Messages = {
     otherIssuer: (code, domain) => `This ${code} does not come from ${domain}. Another account made a token with the same name.`,
     issuer: (domain) => `issued by ${domain}`, issuedBy: "issued by",
     unexplained: "Readback cannot tell you what this step does. If you do not know why your wallet asks for it, do not sign.",
+    noApprovalProof: "No proof shows whose approval this call needs, so Readback does not explain the permission. If you do not expect this exact call, do not sign.",
     checkNetwork: "Check that the network at the top of the page is the network of this transaction.",
     danger: "This kind of step can give away control of an account, or all its money. Do not sign it if you do not know exactly why.",
     operation: {
@@ -210,6 +214,7 @@ const en: Messages = {
       },
     },
     classic: {
+      exchange: exchangeEn,
       payment: (amount, to) => `Send ${amount} to ${to}`,
       createAccount: (amount, account) => `Create account ${account} with ${amount}`,
       trustAdd: (asset, limit) => `Allow holding ${asset} up to ${limit}`,
@@ -322,6 +327,7 @@ const es: Messages = {
     title: "Lo que hace esta transacción", explained: "Con explicación", notExplained: "Sin explicación",
     step: (n, all) => `Paso ${n} de ${all}`,
     network: (name) => `Red: ${name}`,
+    networkChoice: "Tú elegiste esta red. La transacción no dice para qué red es.",
     failed: (ledger) => `Esta transacción falló en el ledger ${ledger}. No hizo lo que se muestra aquí. Solo se pagó la comisión.`,
     done: (ledger) => `Esta transacción ya se ejecutó, en el ledger ${ledger}. No se puede detener.`,
     from: "Cuenta", feeFrom: "Paga la comisión", details: "Detalles", contract: "Contrato", asset: "Activo", function: "Función",
@@ -347,6 +353,7 @@ const es: Messages = {
     otherIssuer: (code, domain) => `Este ${code} no viene de ${domain}. Otra cuenta creó un token con el mismo nombre.`,
     issuer: (domain) => `emitido por ${domain}`, issuedBy: "emitido por",
     unexplained: "Readback no puede decirte qué hace este paso. Si no sabes por qué tu billetera lo pide, no firmes.",
+    noApprovalProof: "Ninguna prueba muestra qué aprobación necesita esta llamada, así que Readback no explica el permiso. Si no esperas exactamente esta llamada, no firmes.",
     checkNetwork: "Comprueba que la red de arriba sea la red de esta transacción.",
     danger: "Este tipo de paso puede entregar el control de una cuenta o todo su dinero. No lo firmes si no sabes exactamente por qué.",
     operation: {
@@ -399,6 +406,7 @@ const es: Messages = {
       },
     },
     classic: {
+      exchange: exchangeEs,
       payment: (amount, to) => `Enviar ${amount} a ${to}`,
       createAccount: (amount, account) => `Crear la cuenta ${account} con ${amount}`,
       trustAdd: (asset, limit) => `Permitir tener ${asset} hasta ${limit}`,
@@ -511,6 +519,7 @@ const fr: Messages = {
     title: "Ce que fait cette transaction", explained: "Expliqué", notExplained: "Non expliqué",
     step: (n, all) => `Étape ${n} sur ${all}`,
     network: (name) => `Réseau : ${name}`,
+    networkChoice: "Vous avez choisi ce réseau. La transaction ne dit pas pour quel réseau elle est.",
     failed: (ledger) => `Cette transaction a échoué dans le ledger ${ledger}. Elle n’a pas fait ce qui est affiché ici. Seuls les frais ont été payés.`,
     done: (ledger) => `Cette transaction a déjà été exécutée, dans le ledger ${ledger}. Elle ne peut pas être arrêtée.`,
     from: "Compte", feeFrom: "Frais payés par", details: "Détails", contract: "Contrat", asset: "Actif", function: "Fonction",
@@ -536,6 +545,7 @@ const fr: Messages = {
     otherIssuer: (code, domain) => `Ce ${code} ne vient pas de ${domain}. Un autre compte a créé un jeton avec le même nom.`,
     issuer: (domain) => `émis par ${domain}`, issuedBy: "émis par",
     unexplained: "Readback ne peut pas dire ce que fait cette étape. Si vous ne savez pas pourquoi votre portefeuille la demande, ne signez pas.",
+    noApprovalProof: "Aucune preuve ne montre quelle approbation cet appel demande, donc Readback n’explique pas l’autorisation. Si vous n’attendez pas exactement cet appel, ne signez pas.",
     checkNetwork: "Vérifiez que le réseau choisi en haut de la page est celui de cette transaction.",
     danger: "Ce type d’étape peut donner le contrôle d’un compte, ou tout son argent. Ne signez pas si vous ne savez pas exactement pourquoi.",
     operation: {
@@ -588,6 +598,7 @@ const fr: Messages = {
       },
     },
     classic: {
+      exchange: exchangeFr,
       payment: (amount, to) => `Envoyer ${amount} à ${to}`,
       createAccount: (amount, account) => `Créer le compte ${account} avec ${amount}`,
       trustAdd: (asset, limit) => `Autoriser ${asset} jusqu’à ${limit}`,

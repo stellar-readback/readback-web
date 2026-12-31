@@ -49,7 +49,10 @@ export function sentence(view: InvocationView, pack: PhrasePack): string {
 export function gaps(
   view: InvocationView, t: Messages, pack: PhrasePack, source?: LabelSource, operationSource?: string,
 ): string[] {
-  if (!view.described) return [t.result.unexplained, ...(view.reason === "contract_unresolved" ? [t.result.checkNetwork] : [])];
+  if (!view.described) {
+    if (view.reason === "no_auth_path") return [t.result.noApprovalProof];
+    return [t.result.unexplained, ...(view.reason === "contract_unresolved" ? [t.result.checkNetwork] : [])];
+  }
   const found: string[] = [];
   if (source?.kind === "same_code") found.push(t.result.otherContract);
   const payer = findPayer(view.authAddress, operationSource);
