@@ -244,3 +244,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-31 | WEB-16 | Updated `data/labels.json`: a permission for `plant` of the KALE farm now has labels |
 | 2026-12-31 | WEB-17 | Prepared: the sentence of each step is now a heading and names its step, with a test. The task stays open, because a person must use a real screen reader |
 | 2026-12-31 | WEB-17 | Prepared: the page announces cautions before the values, each permission is a heading, and `docs/screen-reader-test.md` has the test steps. The task stays open, because a person must do the test. CI now limits the time of the browser download |
+| 2026-12-31 | [LABELS-12](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md) | Updated the labels with a corrected Spanish term. The task stays open |
