@@ -15,3 +15,5 @@
 - The page says beside a value that it is 0, the largest number, or a time in the past.
 - Contract interfaces are split into `data/interfaces.json` and loaded lazily only on `/editor`, while offline examples embed their own interfaces in `data/examples.json` so the Check page bundle drops ~152 KB.
 - CI checks out and builds `readback-labels` so the label-bundle parity test runs automatically, and installs Chromium, Firefox, and WebKit for Playwright.
+- Added a Cancel button while a reading is in flight (`WEB-21`), aborting open RPC requests while keeping the pasted text intact.
+- Added factual end-ledger notes (in the past / approximate time from now, in English, Spanish, and French) beside `Expires (ledger)` fields and permission expiration ledgers for live transactions (`WEB-23`).

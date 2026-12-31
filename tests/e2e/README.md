@@ -1,10 +1,5 @@
-# Planned browser tests
+# Browser tests
 
-Scaffold for WEB-2, WEB-6, WEB-8, WEB-9, WEB-10, WEB-11, WEB-15 and WEB-21. Task: [ROADMAP.md](../../ROADMAP.md#m1-correct-and-honest-results).
+The spec files in this folder cover the Check page, accessibility (`access.spec.ts`), transaction conditions (`conditions.spec.ts`), explained classic operations (`operations.spec.ts`), the label editor (`editor.spec.ts`), and cancelling a slow reading (`cancel.spec.ts`).
 
-The spec files in this folder are real tests. This file lists only the cases that do not exist yet. Remove a row when its test exists. Playwright has no `todo`, and a skipped test looks like a test.
-
-| Task | Case | File |
-|---|---|---|
-| WEB-15 | The current tests in Firefox and WebKit | `playwright.config.ts`: two new projects, no new spec file |
-| WEB-21 | Cancel a slow reading: no request starts after that, and the text stays | `cancel.spec.ts`, new |
+`playwright.config.ts` runs all spec files on Chromium (`desktop`), Firefox (`firefox`), and WebKit (`webkit`), and runs `access.spec.ts` on narrow (320 px) and dark-mode Chromium projects.

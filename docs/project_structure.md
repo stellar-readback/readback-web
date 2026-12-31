@@ -58,7 +58,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── networks.ts            RPC servers. The security policy uses them
 │   ├── settings.ts            Language and network, in browser storage
 │   ├── payer.ts               Compares the approving account (`authAddress`) with the operation source
-│   ├── facts.ts               Facts about extreme values, beside the value
+│   ├── facts.ts               Facts about extreme values and end ledgers, beside the value
 │   └── interfaces.ts          Lazy loader for data/interfaces.json, used only by /editor
 ├── next.config.ts             Security policy and headers
 ├── package.json
@@ -117,7 +117,7 @@ Use these steps to start such a task:
 
 | Path | Task | State |
 |---|---|---|
-| `tests/e2e/README.md` | WEB-10, WEB-11, WEB-15, WEB-21 | scaffold |
+| *(none)* | — | — |
 
 ### Tasks with no new file
 

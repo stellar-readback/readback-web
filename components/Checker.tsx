@@ -17,8 +17,14 @@ export function Checker() {
   const [fromUser, setFromUser] = useState(false);
   const [prevNetwork, setPrevNetwork] = useState(network);
   const turn = useRef(0); // a slow answer must not replace a newer one
+  const controller = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+
+  const abortActive = (): void => {
+    controller.current?.abort();
+    controller.current = null;
+  };
 
   if (prevNetwork !== network) {
     setPrevNetwork(network);
@@ -28,20 +34,36 @@ export function Checker() {
   }
 
   useEffect(() => {
+    abortActive();
     turn.current++;
   }, [network]);
 
+  useEffect(() => () => abortActive(), []);
+
   const start = async (work: Promise<Outcome>): Promise<void> => {
     const mine = ++turn.current;
-    const result = await work;
-    if (mine !== turn.current) return;
-    setOutcome(result);
-    setBusy(false);
+    try {
+      const result = await work;
+      if (mine !== turn.current) return;
+      controller.current = null;
+      setOutcome(result);
+      setBusy(false);
+    } catch {
+      if (mine !== turn.current) return;
+      controller.current = null;
+      setBusy(false);
+    }
   };
 
   // The page opens with an example, so that a visitor sees a result before they have a transaction.
   useEffect(() => {
-    if (FIRST) void start(readExample(FIRST));
+    if (!FIRST) return;
+    const mine = ++turn.current;
+    void readExample(FIRST).then((result) => {
+      if (mine !== turn.current) return;
+      setOutcome(result);
+      setBusy(false);
+    });
   }, []);
 
   useEffect(() => {
@@ -51,9 +73,16 @@ export function Checker() {
   }, [outcome, busy, fromUser]);
 
   const reset = (): void => {
+    abortActive();
     turn.current++;
     setOutcome(null);
     setExample(null);
+    setBusy(false);
+  };
+
+  const cancel = (): void => {
+    abortActive();
+    turn.current++;
     setBusy(false);
   };
 
@@ -72,9 +101,11 @@ export function Checker() {
 
   const submit = (sendHash = false): void => {
     reset();
+    const active = new AbortController();
+    controller.current = active;
     setFromUser(true);
     setBusy(true);
-    void start(readText(text, network, sendHash));
+    void start(readText(text, network, sendHash, active.signal));
   };
 
   const clear = (): void => {
@@ -114,7 +145,8 @@ export function Checker() {
             ) : (
               <>
                 <button type="submit" className="primary" disabled={busy}>{busy ? t.check.working : t.check.button}</button>
-                {text !== "" && <button type="button" onClick={clear}>{t.check.clear}</button>}
+                {busy && <button type="button" onClick={cancel}>{t.check.cancel}</button>}
+                {!busy && text !== "" && <button type="button" onClick={clear}>{t.check.clear}</button>}
               </>
             )}
           </div>

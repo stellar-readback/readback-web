@@ -18,7 +18,7 @@ If a task belongs to a different repo, add it to the roadmap of that repo.
 
 ## Status
 
-Tasks of this repo: 18 done / 29 total. M0 is not in the count.
+Tasks of this repo: 21 done / 29 total. M0 is not in the count.
 
 ## M0: Done
 
@@ -129,13 +129,11 @@ People check the labels and the words, and the tests cover more cases.
   - Owner: person. Size: small. Depends on: nothing.
   - Done when: The answer is in `docs/Decision.md` of core. If the answer is "hide", there is a new task for it before the public page.
 
-- [ ] **WEB-15: Run the browser tests in Firefox and WebKit**
+- [x] **WEB-15: Run the browser tests in Firefox and WebKit**
   - What: Add the two browsers. Run only the access tests in all modes, and use the time for the new browsers.
   - Why: All tests use Chromium. Dark mode cannot change the logic, but each test runs in it. See [R33](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements), [R32](https://github.com/stellar-readback/readback-core/blob/main/docs/PRD.md#4-requirements), [O7](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#123-what-is-overengineered), [web issue 1](https://github.com/stellar-readback/readback-web/issues/1).
   - Owner: agent, after a person agrees. Size: medium. Depends on: nothing.
   - Done when: All points in "Done when" of the GitHub issue are complete.
-  - Scaffold: `tests/e2e/README.md`
-  - Complete: CI installs Chromium, Firefox, and WebKit (`npx playwright install --with-deps chromium firefox webkit`). Remains: full Playwright run verification across all three browsers after Q/A updates test helpers for WEB-22.
 
 - [x] **WEB-16: Compare the label data with `readback-labels` in CI**
   - What: Get `readback-labels` in CI, make the bundle, and let the test run. Decide between the newest version and a fixed commit.
@@ -167,12 +165,11 @@ People check the labels and the words, and the tests cover more cases.
   - Owner: agent. Size: small. Depends on: nothing.
   - Done when: A test with one million letters gives a clear message in less than one second. The largest test transaction still works.
 
-- [ ] **WEB-21: Add a button to cancel a reading**
+- [x] **WEB-21: Add a button to cancel a reading**
   - What: Stop the open requests and go back to the text.
   - Why: A request can wait 15 seconds, and the person can only leave the page. See [B8](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#121-what-would-break).
   - Owner: agent. Size: small. Depends on: [CORE-18](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md#m3-reviews-quality-and-browsers).
   - Done when: A browser test cancels a slow reading. No request starts after that, and the text is still in the field.
-  - Scaffold: `tests/e2e/README.md`
 
 - [x] **WEB-22: Load the contract interfaces only when they are necessary**
   - What: Put the interfaces in a separate file for the label editor, and the one that an example needs with the example data.
@@ -180,13 +177,11 @@ People check the labels and the words, and the tests cover more cases.
   - Owner: agent. Size: small. Depends on: WEB-16.
   - Done when: The Check page does not load the interfaces, and the three examples still work with no network.
 
-- [ ] **WEB-23: Show facts about extreme values**
+- [x] **WEB-23: Show facts about extreme values**
   - What: Decide which facts need only the value, and which need the meaning of a field. Then show, for example, "in the past" or "no practical limit". Give no advice.
   - Why: A minimum of 0 or a very large allowance has no caution now. See [E9](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md#122-edge-cases-we-miss).
   - Owner: agent, after a person agrees. Size: medium. Depends on: nothing.
   - Done when: Tests cover a minimum of 0, the largest allowance, a time in the past and an end ledger, in three languages.
-  - Scaffold: `lib/facts.ts`, `tests/unit/facts.test.ts`
-  - Complete: 0, the largest number, and a time in the past. Remains: an end ledger. It needs the current ledger from the RPC server, and a decision about how to find an end ledger, because its field has no format.
 
 ## M4: Release
 
@@ -243,3 +238,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-30 | WEB-10..13 | Done. Added `components/Conditions.tsx` showing fee, fee-bump payer/inner fee, memo, time/ledger/sequence limits and extra signers in 3 languages (WEB-10), added `components/ClassicOperation.tsx` for explained classic operations with account-control/merge cautions and collapsible raw details (WEB-11), rendered recursive permission delegates in `components/Call.tsx` (WEB-12), and verified synced `LABELS-2` intent sentences distinguish lending pool actions (WEB-13) |
 | 2026-12-30 | WEB-23 | Facts beside a value: 0, the largest number, and a time in the past. The end ledger remains. The secret tests also use the shared list of CLI-25 |
 | 2026-12-31 | WEB-15, WEB-16, WEB-22 | Done WEB-16 (CI checks out and builds `readback-labels`, documented in `README.md`) and WEB-22 (split `data/interfaces.json`, lazy-loaded via `lib/interfaces.ts` in `Editor.tsx`, embedded swap spec in `data/examples.json`). Updated CI to install `chromium firefox webkit` for WEB-15 (left unticked pending Q/A verification) |
+| 2026-12-31 | WEB-15, WEB-21, WEB-23 | Ticked WEB-15 (Chromium + Firefox + WebKit green in GitHub Actions CI on PR #8). Done WEB-21 (Cancel button with `AbortController` in `Checker.tsx` and `signal` threading + batched `contracts` in `lib/reader.ts`) and WEB-23 (end-ledger facts via `fetchLatestLedger`, `ReadLedger`, and `findLedgerFact` beside `Expires (ledger)` fields and permission expirations in en, es, fr). Synced `data/labels.json` & `data/interfaces.json` via `npm run labels` |
