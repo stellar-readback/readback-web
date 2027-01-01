@@ -15,7 +15,7 @@ export interface Messages {
   networks: { mainnet: string; testnet: string };
   footer: string;
   check: {
-    title: string; lead: string; field: string; hint: string; button: string; working: string; cancel: string; clear: string; hashYes: string; hashNo: string;
+    title: string; lead: string; field: string; hint: string; how: string; button: string; working: string; cancel: string; clear: string; hashYes: string; hashNo: string;
     examples: string; example: Record<ExampleId, string>; exampleNote: string; privacy: string;
   };
   problems: Record<Problem, string>;
@@ -78,7 +78,7 @@ export interface Messages {
     add: string; remove: (label: string) => string; up: (label: string) => string; removeFunction: string; start: string;
     errors: string; valid: string; preview: string; previewNote: string; json: string; download: string; next: string;
   };
-  learn: { title: string; sections: { title: string; text: string[] }[]; cta: string };
+  learn: { title: string; guide: { title: string; steps: string[]; otherWallet: string }; sections: { title: string; text: string[] }[]; cta: string };
 }
 
 interface DurationUnits {
@@ -113,6 +113,7 @@ const en: Messages = {
     lead: "Your wallet asks you to sign something. Copy it here first, and Readback says it back in plain words.",
     field: "Transaction or transaction hash",
     hint: "Never paste a secret key or recovery words. Nobody needs them to read a transaction.",
+    how: "How do I copy it from my wallet?",
     button: "Read it back", working: "Reading…", cancel: "Cancel", clear: "Clear",
     hashYes: "Yes, look up this transaction", hashNo: "No, or I do not know: clear it",
     examples: "Or look at an example:",
@@ -282,6 +283,18 @@ const en: Messages = {
   },
   learn: {
     title: "Before you sign",
+    guide: {
+      title: "How to check a transaction",
+      steps: [
+        "A website asks you to sign. Your wallet opens. Do not confirm yet.",
+        "In the wallet Varial (the old name is Freighter), choose “Transaction details”. Go down to the line “XDR” and press it. Now the full transaction is copied.",
+        "Come back to this page, choose “Check”, and paste the text. Press “Read it back”.",
+        "Read the sentence. Compare the amount, the kind of money and the receiver with what you wanted to do.",
+        "Read the part “What Readback does not know” too, if it is there.",
+        "If it is not what you wanted, or if there is no explanation, go back to your wallet and choose “Cancel”. If you cancel, the wallet signs nothing.",
+      ],
+      otherWallet: "We know these steps only for Varial. In a different wallet, look for the details of the transaction and for a button that copies it. If you cannot find it, ask the help desk of the wallet. Never copy your secret key or your recovery words.",
+    },
     sections: [
       { title: "What a transaction is", text: ["A transaction is an instruction to a shared record book that many computers keep. On the Stellar network it can send money, swap one kind of money for another, or tell a program to do something.", "When the network accepts it, nobody can take it back. No bank and no support desk can undo it."] },
       { title: "What signing means", text: ["Your wallet holds a secret key. Signing uses that key to say “I agree to this”. The key itself never needs to leave your wallet.", "A website can ask your wallet to sign anything. The button can say “Claim your prize” while the transaction says “Send all my money”. Read the transaction, not the button."] },
@@ -305,6 +318,7 @@ const es: Messages = {
     lead: "Tu billetera te pide firmar algo. Cópialo aquí primero y Readback lo repite con palabras sencillas.",
     field: "Transacción o hash de una transacción",
     hint: "Nunca pegues una clave secreta ni palabras de recuperación. Nadie las necesita para leer una transacción.",
+    how: "¿Cómo la copio desde mi billetera?",
     button: "Leer la transacción", working: "Leyendo…", cancel: "Cancelar", clear: "Borrar",
     hashYes: "Sí, buscar esta transacción", hashNo: "No, o no lo sé: borrar",
     examples: "O mira un ejemplo:",
@@ -474,6 +488,18 @@ const es: Messages = {
   },
   learn: {
     title: "Antes de firmar",
+    guide: {
+      title: "Cómo comprobar una transacción",
+      steps: [
+        "Un sitio web te pide firmar. Se abre tu billetera. No confirmes todavía.",
+        "En la billetera Varial (antes se llamaba Freighter), elige “Transaction details” (detalles de la transacción). Baja hasta la línea “XDR” y púlsala. Ahora la transacción completa está copiada.",
+        "Vuelve a esta página, elige “Comprobar” y pega el texto. Pulsa “Leer la transacción”.",
+        "Lee la frase. Compara la cantidad, el tipo de dinero y el destinatario con lo que querías hacer.",
+        "Lee también la parte “Lo que Readback no sabe”, si aparece.",
+        "Si no es lo que querías, o si no hay explicación, vuelve a tu billetera y elige “Cancel” (cancelar). Si cancelas, la billetera no firma nada.",
+      ],
+      otherWallet: "Solo conocemos estos pasos para Varial. En otra billetera, busca los detalles de la transacción y un botón para copiarla. Si no lo encuentras, pregunta al servicio de ayuda de la billetera. Nunca copies tu clave secreta ni tus palabras de recuperación.",
+    },
     sections: [
       { title: "Qué es una transacción", text: ["Una transacción es una instrucción para un libro de cuentas compartido que guardan muchos ordenadores. En la red Stellar puede enviar dinero, cambiar un tipo de dinero por otro o decirle a un programa que haga algo.", "Cuando la red la acepta, nadie puede deshacerla. Ni un banco ni un servicio de ayuda pueden anularla."] },
       { title: "Qué significa firmar", text: ["Tu billetera guarda una clave secreta. Firmar usa esa clave para decir “estoy de acuerdo”. La clave nunca tiene que salir de tu billetera.", "Un sitio web puede pedir a tu billetera que firme cualquier cosa. El botón puede decir “Recibe tu premio” mientras la transacción dice “Enviar todo mi dinero”. Lee la transacción, no el botón."] },
@@ -497,6 +523,7 @@ const fr: Messages = {
     lead: "Votre portefeuille vous demande de signer. Copiez d’abord le texte ici, et Readback le répète avec des mots simples.",
     field: "Transaction ou hash de transaction",
     hint: "Ne collez jamais une clé secrète ou des mots de récupération. Personne n’en a besoin pour lire une transaction.",
+    how: "Comment la copier depuis mon portefeuille ?",
     button: "Lire la transaction", working: "Lecture…", cancel: "Annuler", clear: "Effacer",
     hashYes: "Oui, chercher cette transaction", hashNo: "Non, ou je ne sais pas : effacer",
     examples: "Ou regardez un exemple :",
@@ -666,6 +693,18 @@ const fr: Messages = {
   },
   learn: {
     title: "Avant de signer",
+    guide: {
+      title: "Comment vérifier une transaction",
+      steps: [
+        "Un site web vous demande de signer. Votre portefeuille s’ouvre. Ne confirmez pas encore.",
+        "Dans le portefeuille Varial (son ancien nom est Freighter), choisissez « Transaction details » (détails de la transaction). Descendez jusqu’à la ligne « XDR » et appuyez dessus. Toute la transaction est maintenant copiée.",
+        "Revenez sur cette page, choisissez « Vérifier » et collez le texte. Appuyez sur « Lire la transaction ».",
+        "Lisez la phrase. Comparez le montant, le type d’argent et le destinataire avec ce que vous vouliez faire.",
+        "Lisez aussi la partie « Ce que Readback ne sait pas », si elle est là.",
+        "Si ce n’est pas ce que vous vouliez, ou s’il n’y a pas d’explication, retournez dans votre portefeuille et choisissez « Cancel » (annuler). Si vous annulez, le portefeuille ne signe rien.",
+      ],
+      otherWallet: "Nous connaissons ces étapes seulement pour Varial. Dans un autre portefeuille, cherchez les détails de la transaction et un bouton pour la copier. Si vous ne le trouvez pas, demandez au service d’aide du portefeuille. Ne copiez jamais votre clé secrète ni vos mots de récupération.",
+    },
     sections: [
       { title: "Ce qu’est une transaction", text: ["Une transaction est une instruction pour un livre de comptes partagé, gardé par beaucoup d’ordinateurs. Sur le réseau Stellar, elle peut envoyer de l’argent, échanger une monnaie contre une autre, ou demander une action à un programme.", "Quand le réseau l’accepte, personne ne peut revenir en arrière. Ni une banque ni un service d’aide ne peut l’annuler."] },
       { title: "Ce que signer veut dire", text: ["Votre portefeuille garde une clé secrète. Signer utilise cette clé pour dire « je suis d’accord ». La clé n’a jamais besoin de quitter votre portefeuille.", "Un site web peut demander à votre portefeuille de signer n’importe quoi. Le bouton peut dire « Recevez votre prix » alors que la transaction dit « Envoyer tout mon argent ». Lisez la transaction, pas le bouton."] },

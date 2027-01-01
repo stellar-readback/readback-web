@@ -9,3 +9,11 @@ next-env.d.ts
 out/
 test-results/
 playwright-report/
+
+# Files of an editor or a contract build
+.idea/
+.vscode/
+build/
+target/
+*.wasm
+!tests/fixtures/wasm/*.wasm
