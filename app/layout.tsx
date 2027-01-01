@@ -17,5 +17,9 @@ export const viewport: Viewport = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><Frame>{children}</Frame></body></html>;
+  return <html lang="en"><body><noscript>
+    <p lang="en">Readback needs JavaScript to read a transaction. The reading happens in your browser, and nothing is sent.</p>
+    <p lang="es">Readback necesita JavaScript para leer una transacción. La lectura ocurre en tu navegador y no se envía nada.</p>
+    <p lang="fr">Readback a besoin de JavaScript pour lire une transaction. La lecture se fait dans votre navigateur et rien n’est envoyé.</p>
+  </noscript><Frame>{children}</Frame></body></html>;
 }
