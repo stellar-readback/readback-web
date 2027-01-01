@@ -10,7 +10,7 @@ export function Lessons() {
       <section id="copy">
         <h2>{t.learn.guide.title}</h2>
         <div>
-          <ol className="steps">{t.learn.guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+          <ol className="guide">{t.learn.guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
           <p>{t.learn.guide.otherWallet}</p>
         </div>
       </section>

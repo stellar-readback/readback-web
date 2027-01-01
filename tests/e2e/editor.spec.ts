@@ -92,6 +92,9 @@ test("the check page links to the steps that say how to copy a transaction", asy
   const guide = page.locator("#copy");
   await expect(guide.getByRole("heading", { level: 2 })).toHaveText(learn.guide.title);
   await expect(guide.getByRole("listitem")).toHaveText(learn.guide.steps);
+  const first = guide.getByRole("listitem").first();
+  await expect(first).toHaveCSS("display", "list-item");
+  await expect(first).toHaveCSS("list-style-type", "decimal");
   expect(net.sent).toEqual([]);
 });
 
