@@ -5,6 +5,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Frame } from "@/components/Frame";
+import { MESSAGES } from "@/lib/messages";
 
 export const metadata: Metadata = {
   title: { default: "Readback: read a Stellar transaction before you sign it", template: "%s | Readback" },
@@ -17,5 +18,18 @@ export const viewport: Viewport = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><Frame>{children}</Frame></body></html>;
+  return (
+    <html lang="en">
+      <body>
+        <noscript>
+          <div className="notice" role="status">
+            <p lang="en">{MESSAGES.en.noscript}</p>
+            <p lang="es">{MESSAGES.es.noscript}</p>
+            <p lang="fr">{MESSAGES.fr.noscript}</p>
+          </div>
+        </noscript>
+        <Frame>{children}</Frame>
+      </body>
+    </html>
+  );
 }

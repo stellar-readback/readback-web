@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { OperationView } from "stellar-readback";
 import { ReadLedger, ReadTime } from "@/lib/facts";
+import { formatPlainText } from "@/lib/plain-text";
 import type { Reading } from "@/lib/reader";
 import { useSettings } from "@/lib/settings";
 import { Permissions, Raw, Strip } from "./Call";
@@ -32,12 +33,22 @@ function OtherOperation({ operation, step }: { operation: OperationView; step?: 
 }
 
 export function Result({ reading }: { reading: Reading }) {
-  const { t } = useSettings();
+  const { locale, t } = useSettings();
+  const [copied, setCopied] = useState(false);
   const { transaction, entry, past, networkError, network, sources, example } = reading;
+  const copyPlainText = async (): Promise<void> => {
+    const text = formatPlainText(reading, locale);
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+  };
   return (
     <ReadTime value={reading.readAt ?? null}>
     <ReadLedger value={past ? null : (reading.latestLedger ?? null)}>
     <div className="result">
+      <div className="actions">
+        <button type="button" onClick={() => { void copyPlainText(); }}>{t.result.copy}</button>
+        <span role="status" aria-live="polite">{copied ? t.result.copied : ""}</span>
+      </div>
       {network && <NetworkNote network={network} chosen={!past && !example} />}
       {networkError && <p className="problem" role="alert">{t.problems.network}</p>}
       {past && <p className={past.successful ? "notice" : "notice failed"}>{past.successful ? t.result.done(past.ledger) : t.result.failed(past.ledger)}</p>}

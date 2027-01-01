@@ -1,5 +1,7 @@
 # Changes
 
+- Added `app/not-found.tsx` in three languages (`#20`), `<noscript>` message in three languages in `app/layout.tsx` (`#21`), specific `setOptions` titles with `masterWeight: 0` and `auth_immutable` facts (`#22`), and browser-only plain-text copy button in `Result` (`#23`).
+
 ## 0.1.0 (not released)
 
 - The pages Check, Label editor and Learn.

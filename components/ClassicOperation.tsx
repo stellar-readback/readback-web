@@ -145,16 +145,30 @@ export function operationParts(explanation: ExplainedOperation, t: Messages): Op
       };
     }
     case "setOptions": {
+      const shortAccount = shorten(explanation.account.address);
       const changeRows = explanation.changes.length === 0
         ? [{ label: t.result.details, value: c.noChanges }]
         : explanation.changes.map((change) => changeRow(change, t));
+      const firstRow = explanation.changes.length === 1 ? changeRows[0] : undefined;
+      const sentence = explanation.changes.length === 1 && firstRow
+        ? c.setOptionsOne(firstRow.label, shortAccount)
+        : explanation.changes.length > 1
+          ? c.setOptionsMany(explanation.changes.length, shortAccount)
+          : c.setOptions(shortAccount);
+      const cautions = [t.result.danger];
+      if (explanation.changes.some((change) => change.setting === "masterWeight" && change.weight === 0)) {
+        cautions.push(c.masterWeightZeroFact);
+      }
+      if (explanation.changes.some((change) => change.setting === "setFlags" && change.flags.includes("auth_immutable"))) {
+        cautions.push(c.authImmutableFact);
+      }
       return {
-        sentence: c.setOptions(shorten(explanation.account.address)),
+        sentence,
         rows: [
           { label: c.account, value: <code>{explanation.account.address}</code>, wide: true },
           ...changeRows,
         ],
-        cautions: [t.result.danger],
+        cautions,
       };
     }
     case "accountMerge":
