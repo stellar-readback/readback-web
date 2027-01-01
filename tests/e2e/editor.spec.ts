@@ -84,6 +84,17 @@ test("the learn page uses no network and links to the check page", async ({ page
   expect(net.sent).toEqual([]);
 });
 
+test("the check page links to the steps that say how to copy a transaction", async ({ page, net }) => {
+  const { check, learn } = MESSAGES.en;
+  await page.goto("/");
+  await page.getByRole("link", { name: check.how }).click();
+  await expect(page).toHaveURL(/\/learn#copy$/);
+  const guide = page.locator("#copy");
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(learn.guide.title);
+  await expect(guide.getByRole("listitem")).toHaveText(learn.guide.steps);
+  expect(net.sent).toEqual([]);
+});
+
 test("loading an unlisted contract with the same Wasm hash leaves the project dropdown unselected (WEB-29)", async ({ page, net }) => {
   const { hash, file: { review } } = labelFile("Soroswap pair token");
   const [listed = ""] = review.contracts;

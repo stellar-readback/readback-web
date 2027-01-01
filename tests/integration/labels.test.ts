@@ -103,6 +103,6 @@ describe.each(Object.keys(LOCALES) as (keyof typeof LOCALES)[])("the messages in
   });
   it("use no XDR words, except the name of the button in the wallet", () => {
     const { check, learn, result } = MESSAGES[locale];
-    expect([...texts(check), ...texts(learn), ...texts(result)].filter((text) => /\bXDR\b|envelope|preimage|\bScVal\b/i.test(text))).toEqual([]);
+    expect([...texts(check), ...texts(learn), ...texts(result)].map((text) => text.replace(/“XDR”|« XDR »/g, "")).filter((text) => /\bXDR\b|envelope|preimage|\bScVal\b/i.test(text))).toEqual([]);
   });
 });

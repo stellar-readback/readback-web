@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useActive } from "@/lib/active";
 import { type Example, EXAMPLES } from "@/lib/examples";
@@ -153,6 +154,7 @@ export function Checker() {
             )}
           </div>
         </form>
+        <p className="how"><Link href="/learn#copy">{t.check.how}</Link></p>
         <div className="examples">
           <p id="examples">{t.check.examples}</p>
           <ul aria-labelledby="examples">
