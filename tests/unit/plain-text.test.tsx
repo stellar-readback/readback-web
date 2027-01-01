@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Tests for readback-web #20 (not-found), #21 (noscript), and #23 (copy plain text).
+// Tests for readback-web #20 (not-found) and #23 (copy plain text).
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readTransaction } from "stellar-readback";
 import { afterEach, describe, expect, it, vi } from "vitest";

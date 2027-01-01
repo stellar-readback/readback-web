@@ -14,7 +14,6 @@ export interface Messages {
   network: string;
   networks: { mainnet: string; testnet: string };
   footer: string;
-  noscript: string;
   notFound: { title: string; text: string; link: string };
   check: {
     title: string; lead: string; field: string; hint: string; how: string; button: string; working: string; cancel: string; clear: string; hashYes: string; hashNo: string;
@@ -115,7 +114,6 @@ const en: Messages = {
   network: "Network",
   networks: { mainnet: "Mainnet (real money)", testnet: "Testnet (practice)" },
   footer: "Labels are statements by their authors. They do not show that a contract is honest. Readback never signs and never asks for a secret key.",
-  noscript: "JavaScript is turned off. Readback reads transactions in your browser, so it needs JavaScript. Your transaction does not leave this page.",
   notFound: {
     title: "Page not found",
     text: "This address does not match a page on Readback.",
@@ -331,7 +329,6 @@ const es: Messages = {
   language: "Idioma", network: "Red",
   networks: { mainnet: "Mainnet (dinero real)", testnet: "Testnet (práctica)" },
   footer: "Las etiquetas son declaraciones de sus autores. No demuestran que un contrato sea honesto. Readback nunca firma y nunca pide una clave secreta.",
-  noscript: "JavaScript está desactivado. Readback lee las transacciones en tu navegador, así que necesita JavaScript. Tu transacción no sale de esta página.",
   notFound: {
     title: "Página no encontrada",
     text: "Esta dirección no corresponde a ninguna página de Readback.",
@@ -547,7 +544,6 @@ const fr: Messages = {
   language: "Langue", network: "Réseau",
   networks: { mainnet: "Mainnet (argent réel)", testnet: "Testnet (essais)" },
   footer: "Les étiquettes sont des déclarations de leurs auteurs. Elles ne prouvent pas qu’un contrat est honnête. Readback ne signe jamais et ne demande jamais de clé secrète.",
-  noscript: "JavaScript est désactivé. Readback lit les transactions dans votre navigateur, donc JavaScript est nécessaire. Votre transaction ne quitte pas cette page.",
   notFound: {
     title: "Page introuvable",
     text: "Cette adresse ne correspond à aucune page de Readback.",

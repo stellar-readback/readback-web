@@ -171,16 +171,3 @@ test("#20: unknown path returns HTTP 404 and renders localized not-found page wi
   await expect(page.getByRole("link", { name: MESSAGES.en.notFound.link })).toHaveAttribute("href", "/");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
-
-test("#21: page shows noscript explanation in three languages when JavaScript is off", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto("/");
-  // A text search of Playwright ignores the contents of noscript, so select the paragraphs.
-  for (const locale of ["en", "es", "fr"] as const) {
-    const text = page.locator(`noscript p[lang="${locale}"]`);
-    await expect(text).toBeVisible();
-    await expect(text).toHaveText(MESSAGES[locale].noscript);
-  }
-  await context.close();
-});
