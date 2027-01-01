@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { PhrasePack } from "stellar-readback";
-import { PHRASES } from "./labels.ts";
+import { packFor } from "./labels.ts";
 import { type Locale, LOCALES, type Messages, MESSAGES } from "./messages.ts";
 import { type NetworkId, NETWORKS } from "./networks.ts";
 
@@ -40,7 +40,6 @@ const subscribe = (listener: () => void): (() => void) => {
 
 export function useSettings(): Settings & { t: Messages; pack: PhrasePack } {
   const settings = useSyncExternalStore(subscribe, load, () => FIRST);
-  const pack = PHRASES[settings.locale] ?? PHRASES["en"];
-  if (!pack) throw new Error("The English phrases are missing.");
+  const pack = packFor(settings.locale);
   return { ...settings, t: MESSAGES[settings.locale], pack };
 }

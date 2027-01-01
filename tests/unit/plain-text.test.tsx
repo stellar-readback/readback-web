@@ -5,9 +5,9 @@ import { readTransaction } from "stellar-readback";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ALICE, BOB, context, envelope, type Json } from "../../../readback-core/tests/helpers/build.ts";
 import NotFound from "../../app/not-found.tsx";
+import { formatPlainText } from "../../components/plain-text.ts";
 import { Result } from "../../components/Result.tsx";
 import { type Locale, MESSAGES } from "../../lib/messages.ts";
-import { formatPlainText } from "../../lib/plain-text.ts";
 import type { Reading } from "../../lib/reader.ts";
 import { change } from "../../lib/settings.ts";
 

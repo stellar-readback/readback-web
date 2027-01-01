@@ -3,7 +3,7 @@ import type { AuthEntryView, AuthNodeView, DelegateView, InvocationView, Line } 
 import { findFacts, findLedgerFact, isEndLedgerLine, ReadLedger, ReadTime } from "@/lib/facts";
 import { type LabelSource, labelSource } from "@/lib/label-source";
 import type { Review } from "@/lib/labels";
-import { gaps, issuedAmount, labelText, sentence, valueText } from "@/lib/present";
+import { gaps, issuedAmount, labelText, sentence, valueText, visibleFields } from "@/lib/present";
 import { useSettings } from "@/lib/settings";
 import { NotesAhead } from "./NotesAhead";
 
@@ -88,12 +88,6 @@ function Origin({ source }: { source: LabelSource }) {
       {review.source.url && <a href={review.source.url} rel="noreferrer" target="_blank">{t.result.source}</a>}
     </p>
   );
-}
-
-function visibleFields(view: Extract<InvocationView, { described: true }>): Line[] {
-  if (view.assetLabel === undefined) return view.fields;
-  const hasAsset = view.fields.some((line) => line.label === "Asset" || issuedAmount(line) !== null);
-  return hasAsset ? view.fields : [...view.fields, { label: "Asset", value: view.assetLabel }];
 }
 
 export function Strip({

@@ -38,7 +38,7 @@ export interface Messages {
     permissions: string; permissionsLead: string; noPermissions: string; by: string; unnamed: string; below: string; delegates: string;
     creation: string; expires: (ledger: number) => string; oldType: string;
     raw: string; rawLead: string; noArguments: string; caution: string;
-    copy: string; copied: string;
+    copy: string; copied: string; copyFailed: string;
     conditions: {
       title: string; fee: string; innerFee: string; feePayer: string;
       memo: string; noMemo: string; memoText: string; memoId: string; memoHash: string; memoReturn: string;
@@ -115,7 +115,7 @@ const en: Messages = {
   network: "Network",
   networks: { mainnet: "Mainnet (real money)", testnet: "Testnet (practice)" },
   footer: "Labels are statements by their authors. They do not show that a contract is honest. Readback never signs and never asks for a secret key.",
-  noscript: "JavaScript is turned off. Readback reads transactions in your browser and sends nothing to a server, so it needs JavaScript to work.",
+  noscript: "JavaScript is turned off. Readback reads transactions in your browser, so it needs JavaScript. Your transaction does not leave this page.",
   notFound: {
     title: "Page not found",
     text: "This address does not match a page on Readback.",
@@ -195,7 +195,7 @@ const en: Messages = {
     expires: (ledger) => `This permission ends at ledger ${ledger}.`,
     oldType: "This is an old type of permission. The signature does not include the account address.",
     raw: "Full call", rawLead: "These are the exact values. Nothing is left out.", noArguments: "This call has no values.", caution: "Caution",
-    copy: "Copy as plain text", copied: "Explanation copied as plain text.",
+    copy: "Copy as plain text", copied: "Explanation copied as plain text.", copyFailed: "The browser did not permit the copy. Select the text on the page and copy it.",
     conditions: {
       title: "Transaction conditions",
       fee: "Maximum fee",
@@ -239,7 +239,7 @@ const en: Messages = {
       trustPoolAddMax: (pair) => `Allow holding pool shares for ${pair}`,
       trustPoolRemove: (pair) => `Remove trustline for pool shares of ${pair}`,
       setOptions: (account) => `Change settings of ${account}`,
-      setOptionsOne: (setting, account) => `Change ${String(setting).toLowerCase()} of ${account}`,
+      setOptionsOne: (setting, account) => `Change one setting of ${account}: ${setting}`,
       setOptionsMany: (count, account) => `Change ${count} settings of ${account}`,
       masterWeightZeroFact: "The master key weight becomes 0. This key can no longer sign transactions for this account.",
       authImmutableFact: "The auth_immutable flag cannot be removed after it is set.",
@@ -331,7 +331,7 @@ const es: Messages = {
   language: "Idioma", network: "Red",
   networks: { mainnet: "Mainnet (dinero real)", testnet: "Testnet (práctica)" },
   footer: "Las etiquetas son declaraciones de sus autores. No demuestran que un contrato sea honesto. Readback nunca firma y nunca pide una clave secreta.",
-  noscript: "JavaScript está desactivado. Readback lee las transacciones en tu navegador y no envía nada a un servidor, así que necesita JavaScript para funcionar.",
+  noscript: "JavaScript está desactivado. Readback lee las transacciones en tu navegador, así que necesita JavaScript. Tu transacción no sale de esta página.",
   notFound: {
     title: "Página no encontrada",
     text: "Esta dirección no corresponde a ninguna página de Readback.",
@@ -411,7 +411,7 @@ const es: Messages = {
     expires: (ledger) => `Este permiso termina en el ledger ${ledger}.`,
     oldType: "Es un tipo antiguo de permiso. La firma no incluye la dirección de la cuenta.",
     raw: "Llamada completa", rawLead: "Estos son los valores exactos. No falta nada.", noArguments: "Esta llamada no tiene valores.", caution: "Atención",
-    copy: "Copiar como texto", copied: "Explicación copiada como texto.",
+    copy: "Copiar como texto", copied: "Explicación copiada como texto.", copyFailed: "El navegador no permitió copiar. Selecciona el texto en la página y cópialo.",
     conditions: {
       title: "Condiciones de la transacción",
       fee: "Comisión máxima",
@@ -455,7 +455,7 @@ const es: Messages = {
       trustPoolAddMax: (pair) => `Permitir tener participaciones del fondo ${pair}`,
       trustPoolRemove: (pair) => `Quitar el permiso para participaciones del fondo ${pair}`,
       setOptions: (account) => `Cambiar la configuración de ${account}`,
-      setOptionsOne: (setting, account) => `Cambiar ${String(setting).toLowerCase()} de ${account}`,
+      setOptionsOne: (setting, account) => `Cambiar un ajuste de ${account}: ${setting}`,
       setOptionsMany: (count, account) => `Cambiar ${count} ajustes de ${account}`,
       masterWeightZeroFact: "El peso de la clave principal pasa a 0. Esta clave ya no podrá firmar transacciones de esta cuenta.",
       authImmutableFact: "La bandera auth_immutable no se puede quitar una vez activada.",
@@ -547,7 +547,7 @@ const fr: Messages = {
   language: "Langue", network: "Réseau",
   networks: { mainnet: "Mainnet (argent réel)", testnet: "Testnet (essais)" },
   footer: "Les étiquettes sont des déclarations de leurs auteurs. Elles ne prouvent pas qu’un contrat est honnête. Readback ne signe jamais et ne demande jamais de clé secrète.",
-  noscript: "JavaScript est désactivé. Readback lit les transactions dans votre navigateur et n’envoie rien à un serveur ; JavaScript est donc nécessaire pour qu’il fonctionne.",
+  noscript: "JavaScript est désactivé. Readback lit les transactions dans votre navigateur, donc JavaScript est nécessaire. Votre transaction ne quitte pas cette page.",
   notFound: {
     title: "Page introuvable",
     text: "Cette adresse ne correspond à aucune page de Readback.",
@@ -627,7 +627,7 @@ const fr: Messages = {
     expires: (ledger) => `Cette permission se termine au ledger ${ledger}.`,
     oldType: "C’est un ancien type de permission. La signature ne contient pas l’adresse du compte.",
     raw: "Appel complet", rawLead: "Ce sont les valeurs exactes. Rien ne manque.", noArguments: "Cet appel n’a pas de valeurs.", caution: "Attention",
-    copy: "Copier en texte brut", copied: "Explication copiée en texte brut.",
+    copy: "Copier en texte brut", copied: "Explication copiée en texte brut.", copyFailed: "Le navigateur n’a pas permis la copie. Sélectionnez le texte sur la page et copiez-le.",
     conditions: {
       title: "Conditions de la transaction",
       fee: "Frais maximum",
@@ -671,7 +671,7 @@ const fr: Messages = {
       trustPoolAddMax: (pair) => `Autoriser les parts du pool ${pair}`,
       trustPoolRemove: (pair) => `Retirer l’autorisation des parts du pool ${pair}`,
       setOptions: (account) => `Changer les réglages de ${account}`,
-      setOptionsOne: (setting, account) => `Changer « ${setting} » de ${account}`,
+      setOptionsOne: (setting, account) => `Changer un réglage de ${account} : ${setting}`,
       setOptionsMany: (count, account) => `Changer ${count} réglages de ${account}`,
       masterWeightZeroFact: "Le poids de la clé principale passe à 0. Cette clé ne pourra plus signer de transactions pour ce compte.",
       authImmutableFact: "Le drapeau auth_immutable ne peut plus être retiré une fois activé.",

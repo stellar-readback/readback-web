@@ -176,8 +176,11 @@ test("#21: page shows noscript explanation in three languages when JavaScript is
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByText(MESSAGES.en.noscript)).toBeVisible();
-  await expect(page.getByText(MESSAGES.es.noscript)).toBeVisible();
-  await expect(page.getByText(MESSAGES.fr.noscript)).toBeVisible();
+  // A text search of Playwright ignores the contents of noscript, so select the paragraphs.
+  for (const locale of ["en", "es", "fr"] as const) {
+    const text = page.locator(`noscript p[lang="${locale}"]`);
+    await expect(text).toBeVisible();
+    await expect(text).toHaveText(MESSAGES[locale].noscript);
+  }
   await context.close();
 });

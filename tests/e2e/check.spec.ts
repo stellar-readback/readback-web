@@ -475,3 +475,51 @@ test.describe("Add trustline shows the asset with the raw call closed (WEB-9)", 
     await expect(lines).toContainText(USDC_ISSUER);
   });
 });
+
+test.describe("copy as plain text", () => {
+  const clipboard = async (page: Page, accept: boolean): Promise<void> => {
+    await page.addInitScript((permitted) => {
+      const writeText = (text: string): Promise<void> => {
+        if (!permitted) return Promise.reject(new Error("not permitted"));
+        document.documentElement.dataset["copied"] = text;
+        return Promise.resolve();
+      };
+      Object.defineProperty(navigator, "clipboard", { value: { writeText } });
+    }, accept);
+  };
+  const status = (page: Page) => page.locator(".result .actions").getByRole("status");
+  const copy = (page: Page): Promise<void> => page.getByRole("button", { name: t.result.copy }).click();
+
+  test("the copied text has each caution of the page and names no other project", async ({ page, net }) => {
+    await clipboard(page, true);
+    const imitation = `USDC:${BOB}`;
+    const sac = assetContractId(imitation, PUBLIC);
+    if (!sac) throw new Error("bad asset");
+    asset(net.ledger, sac, imitation);
+    await open(page);
+    for (const { call, caution } of [
+      { call: send(sac), caution: /does not come from/ },
+      { call: send(TOKEN), caution: new RegExp(t.result.otherContract.slice(0, 40)) },
+      { call: send(sac, CAROL), caution: /approval from/ },
+      { call: send(contract(99)), caution: /Check that the network/ },
+    ]) {
+      await read(page, envelope([invokeOp(call, [authEntry("source_account", invocationJson(call))])]));
+      const shown = page.locator(".strip .gaps li");
+      await expect(shown.filter({ hasText: caution })).toBeVisible();
+      await expect(status(page)).toBeEmpty(); // the message for the last result is gone
+      await copy(page);
+      await expect(status(page)).toHaveText(t.result.copied);
+      const copied = await page.locator("html").getAttribute("data-copied") ?? "";
+      for (const text of await shown.allTextContents()) expect(copied).toContain(text);
+      expect(copied).not.toContain("Soroswap");
+    }
+  });
+
+  test("the page says when the browser does not permit the copy", async ({ page }) => {
+    await clipboard(page, false);
+    await open(page);
+    await read(page, envelope([invokeOp(send(TOKEN))]));
+    await copy(page);
+    await expect(status(page)).toHaveText(t.result.copyFailed);
+  });
+});
