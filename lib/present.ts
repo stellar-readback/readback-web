@@ -1,4 +1,4 @@
-import { type InvocationView, type Line, type PhrasePack, sentenceParts } from "stellar-readback";
+import { type InvocationView, type Line, type OperationView, type PhrasePack, sentenceParts } from "stellar-readback";
 import type { LabelSource } from "./label-source.ts";
 import { sameCode, tokenForAsset } from "./labels.ts";
 import type { Messages } from "./messages.ts";
@@ -71,4 +71,20 @@ export function gaps(
   const unlabelledParams = view.omitted - (view.outsideFields ?? 0);
   if (unlabelledParams > 0) found.push(t.result.omitted(unlabelledParams));
   return [...new Set(found)];
+}
+
+/** The described values. They always name the asset, also when no label does. */
+export function visibleFields(view: Extract<InvocationView, { described: true }>): Line[] {
+  if (view.assetLabel === undefined) return view.fields;
+  const hasAsset = view.fields.some((line) => line.label === "Asset" || issuedAmount(line) !== null);
+  return hasAsset ? view.fields : [...view.fields, { label: "Asset", value: view.assetLabel }];
+}
+
+/** Operations that can give away an account. */
+const DANGER = new Set(["accountMerge", "setOptions"]);
+
+/** The title and the caution of an operation that Readback does not explain. */
+export function otherOperation({ type }: Pick<OperationView, "type">, t: Messages): { title: string; caution: string } {
+  const title = type === "invokeHostFunction" ? t.result.upload : own(t.result.operation, type) ?? `${t.result.otherOperation} ${type}`;
+  return { title, caution: DANGER.has(type) ? t.result.danger : t.result.unexplained };
 }

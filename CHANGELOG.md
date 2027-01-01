@@ -32,3 +32,5 @@
 - Label data for 22 label files.
 - Simpler rules for contributors: one block of setup commands, and no change of `ROADMAP.md` in a pull request.
 - The Learn page has six steps to copy a transaction from a wallet and check it. The check page links to them.
+- Added `app/not-found.tsx` in three languages (`#20`), specific `setOptions` titles with `masterWeight: 0` and `auth_immutable` facts (`#22`), and browser-only plain-text copy button in `Result` (`#23`).
+- The copied text has each caution that the page shows, and the page says when the browser does not permit the copy.

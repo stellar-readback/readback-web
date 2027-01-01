@@ -14,6 +14,7 @@ export interface Messages {
   network: string;
   networks: { mainnet: string; testnet: string };
   footer: string;
+  notFound: { title: string; text: string; link: string };
   check: {
     title: string; lead: string; field: string; hint: string; how: string; button: string; working: string; cancel: string; clear: string; hashYes: string; hashNo: string;
     examples: string; example: Record<ExampleId, string>; exampleNote: string; privacy: string;
@@ -36,6 +37,7 @@ export interface Messages {
     permissions: string; permissionsLead: string; noPermissions: string; by: string; unnamed: string; below: string; delegates: string;
     creation: string; expires: (ledger: number) => string; oldType: string;
     raw: string; rawLead: string; noArguments: string; caution: string;
+    copy: string; copied: string; copyFailed: string;
     conditions: {
       title: string; fee: string; innerFee: string; feePayer: string;
       memo: string; noMemo: string; memoText: string; memoId: string; memoHash: string; memoReturn: string;
@@ -57,6 +59,10 @@ export interface Messages {
       trustPoolAddMax: (pair: string) => string;
       trustPoolRemove: (pair: string) => string;
       setOptions: (account: string) => string;
+      setOptionsOne: (setting: string, account: string) => string;
+      setOptionsMany: (count: number, account: string) => string;
+      masterWeightZeroFact: string;
+      authImmutableFact: string;
       accountMerge: (from: string, to: string) => string;
       from: string; to: string; amount: string; funder: string; newAccount: string; startingBalance: string;
       account: string; limit: string; limitRemove: string; limitMax: string;
@@ -108,6 +114,11 @@ const en: Messages = {
   network: "Network",
   networks: { mainnet: "Mainnet (real money)", testnet: "Testnet (practice)" },
   footer: "Labels are statements by their authors. They do not show that a contract is honest. Readback never signs and never asks for a secret key.",
+  notFound: {
+    title: "Page not found",
+    text: "This address does not match a page on Readback.",
+    link: "Go to the check page",
+  },
   check: {
     title: "Paste a transaction. Read what it does.",
     lead: "Your wallet asks you to sign something. Copy it here first, and Readback says it back in plain words.",
@@ -182,6 +193,7 @@ const en: Messages = {
     expires: (ledger) => `This permission ends at ledger ${ledger}.`,
     oldType: "This is an old type of permission. The signature does not include the account address.",
     raw: "Full call", rawLead: "These are the exact values. Nothing is left out.", noArguments: "This call has no values.", caution: "Caution",
+    copy: "Copy as plain text", copied: "Explanation copied as plain text.", copyFailed: "The browser did not permit the copy. Select the text on the page and copy it.",
     conditions: {
       title: "Transaction conditions",
       fee: "Maximum fee",
@@ -225,6 +237,10 @@ const en: Messages = {
       trustPoolAddMax: (pair) => `Allow holding pool shares for ${pair}`,
       trustPoolRemove: (pair) => `Remove trustline for pool shares of ${pair}`,
       setOptions: (account) => `Change settings of ${account}`,
+      setOptionsOne: (setting, account) => `Change one setting of ${account}: ${setting}`,
+      setOptionsMany: (count, account) => `Change ${count} settings of ${account}`,
+      masterWeightZeroFact: "The master key weight becomes 0. This key can no longer sign transactions for this account.",
+      authImmutableFact: "The auth_immutable flag cannot be removed after it is set.",
       accountMerge: (from, to) => `Close ${from} and send all XLM to ${to}`,
       from: "From",
       to: "To",
@@ -313,6 +329,11 @@ const es: Messages = {
   language: "Idioma", network: "Red",
   networks: { mainnet: "Mainnet (dinero real)", testnet: "Testnet (práctica)" },
   footer: "Las etiquetas son declaraciones de sus autores. No demuestran que un contrato sea honesto. Readback nunca firma y nunca pide una clave secreta.",
+  notFound: {
+    title: "Página no encontrada",
+    text: "Esta dirección no corresponde a ninguna página de Readback.",
+    link: "Ir a la página de comprobación",
+  },
   check: {
     title: "Pega una transacción. Lee lo que hace.",
     lead: "Tu billetera te pide firmar algo. Cópialo aquí primero y Readback lo repite con palabras sencillas.",
@@ -387,6 +408,7 @@ const es: Messages = {
     expires: (ledger) => `Este permiso termina en el ledger ${ledger}.`,
     oldType: "Es un tipo antiguo de permiso. La firma no incluye la dirección de la cuenta.",
     raw: "Llamada completa", rawLead: "Estos son los valores exactos. No falta nada.", noArguments: "Esta llamada no tiene valores.", caution: "Atención",
+    copy: "Copiar como texto", copied: "Explicación copiada como texto.", copyFailed: "El navegador no permitió copiar. Selecciona el texto en la página y cópialo.",
     conditions: {
       title: "Condiciones de la transacción",
       fee: "Comisión máxima",
@@ -430,6 +452,10 @@ const es: Messages = {
       trustPoolAddMax: (pair) => `Permitir tener participaciones del fondo ${pair}`,
       trustPoolRemove: (pair) => `Quitar el permiso para participaciones del fondo ${pair}`,
       setOptions: (account) => `Cambiar la configuración de ${account}`,
+      setOptionsOne: (setting, account) => `Cambiar un ajuste de ${account}: ${setting}`,
+      setOptionsMany: (count, account) => `Cambiar ${count} ajustes de ${account}`,
+      masterWeightZeroFact: "El peso de la clave principal pasa a 0. Esta clave ya no podrá firmar transacciones de esta cuenta.",
+      authImmutableFact: "La bandera auth_immutable no se puede quitar una vez activada.",
       accountMerge: (from, to) => `Cerrar ${from} y enviar todos sus XLM a ${to}`,
       from: "Desde",
       to: "Para",
@@ -518,6 +544,11 @@ const fr: Messages = {
   language: "Langue", network: "Réseau",
   networks: { mainnet: "Mainnet (argent réel)", testnet: "Testnet (essais)" },
   footer: "Les étiquettes sont des déclarations de leurs auteurs. Elles ne prouvent pas qu’un contrat est honnête. Readback ne signe jamais et ne demande jamais de clé secrète.",
+  notFound: {
+    title: "Page introuvable",
+    text: "Cette adresse ne correspond à aucune page de Readback.",
+    link: "Aller à la page de vérification",
+  },
   check: {
     title: "Collez une transaction. Lisez ce qu’elle fait.",
     lead: "Votre portefeuille vous demande de signer. Copiez d’abord le texte ici, et Readback le répète avec des mots simples.",
@@ -592,6 +623,7 @@ const fr: Messages = {
     expires: (ledger) => `Cette permission se termine au ledger ${ledger}.`,
     oldType: "C’est un ancien type de permission. La signature ne contient pas l’adresse du compte.",
     raw: "Appel complet", rawLead: "Ce sont les valeurs exactes. Rien ne manque.", noArguments: "Cet appel n’a pas de valeurs.", caution: "Attention",
+    copy: "Copier en texte brut", copied: "Explication copiée en texte brut.", copyFailed: "Le navigateur n’a pas permis la copie. Sélectionnez le texte sur la page et copiez-le.",
     conditions: {
       title: "Conditions de la transaction",
       fee: "Frais maximum",
@@ -635,6 +667,10 @@ const fr: Messages = {
       trustPoolAddMax: (pair) => `Autoriser les parts du pool ${pair}`,
       trustPoolRemove: (pair) => `Retirer l’autorisation des parts du pool ${pair}`,
       setOptions: (account) => `Changer les réglages de ${account}`,
+      setOptionsOne: (setting, account) => `Changer un réglage de ${account} : ${setting}`,
+      setOptionsMany: (count, account) => `Changer ${count} réglages de ${account}`,
+      masterWeightZeroFact: "Le poids de la clé principale passe à 0. Cette clé ne pourra plus signer de transactions pour ce compte.",
+      authImmutableFact: "Le drapeau auth_immutable ne peut plus être retiré une fois activé.",
       accountMerge: (from, to) => `Fermer ${from} et envoyer tous ses XLM à ${to}`,
       from: "De",
       to: "À",

@@ -256,3 +256,4 @@ An agent must not do these: WEB-14, WEB-17, WEB-18, WEB-19, WEB-24, WEB-25, WEB-
 | 2026-12-31 | [CORE-39](https://github.com/stellar-readback/readback-core/blob/main/ROADMAP.md) | CI tests with the branch of a sibling repo when that repo has an open pull request from a branch with the same name |
 | 2026-12-31 | [LABELS-24](https://github.com/stellar-readback/readback-labels/blob/main/ROADMAP.md) | Updated the label data: 22 label files |
 | 2026-12-31 | - | Contributors do not change this file now. Added setup steps, a picture or an example, and links to the README and `CONTRIBUTING.md` |
+| 2027-01-01 | None | Solved issues `#20`, `#22` and `#23`: localized `not-found.tsx`, named `setOptions` titles with `masterWeight: 0`/`auth_immutable` facts, and plain-text copy button |

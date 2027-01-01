@@ -163,3 +163,11 @@ test.describe("with only the keyboard", () => {
     }
   });
 });
+
+test("#20: unknown path returns HTTP 404 and renders localized not-found page with keyboard link", async ({ page }) => {
+  const response = await page.goto("/this-page-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(MESSAGES.en.notFound.title);
+  await expect(page.getByRole("link", { name: MESSAGES.en.notFound.link })).toHaveAttribute("href", "/");
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});

@@ -103,6 +103,36 @@ describe("classic operations (WEB-11)", () => {
     expect(text).toContain("example.com");
     expect(text).toContain(CAROL);
     expect(text).toContain(MESSAGES.en.result.danger);
+    expect(text).toContain(MESSAGES.en.result.classic.masterWeightZeroFact);
+    expect(screen.getByTestId("sentence").textContent).toContain("7 settings");
+  });
+
+  it("#22: setOptions names a single setting and adds auth_immutable fact in three languages", async () => {
+    for (const locale of ["en", "es", "fr"] as Locale[]) {
+      cleanup();
+      change({ locale });
+      const single = await renderOp({
+        source_account: null,
+        body: {
+          set_options: {
+            inflation_dest: null,
+            clear_flags: null,
+            set_flags: 4,
+            master_weight: null,
+            low_threshold: null,
+            med_threshold: null,
+            high_threshold: null,
+            home_domain: null,
+            signer: null,
+          },
+        },
+      });
+      expect(single).toContain(MESSAGES[locale].result.danger);
+      expect(single).toContain(MESSAGES[locale].result.classic.authImmutableFact);
+      expect(screen.getByTestId("sentence").textContent?.toLowerCase()).toContain(
+        MESSAGES[locale].result.classic.setFlags.toLowerCase(),
+      );
+    }
   });
 
   it("a merge shows closing and receiving accounts and a danger caution", async () => {
