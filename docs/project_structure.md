@@ -19,7 +19,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 ├── CONTRIBUTING.md            How to help
 ├── LICENSE                    Apache-2.0
 ├── README.md                  What the page does, and what happens with your data
-├── ROADMAP.md                 Remaining tasks. Every contribution updates it
+├── ROADMAP.md                 Remaining tasks. A maintainer updates it
 ├── SECURITY.md                How to report a security problem
 ├── app/                       Pages. They only select a component
 │   ├── layout.tsx             Page title, fonts and frame
@@ -47,6 +47,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── Constraints.md         What an agent must not touch in this repo
 │   ├── hosting.md             How to put the page online
 │   ├── project_structure.md   This file
+│   ├── images/                Pictures for the README files
 │   └── screen-reader-test.md  Steps and report form for a test with a screen reader
 ├── eslint.config.js           Lint rules
 ├── lib/                       Logic with no page elements

@@ -4,6 +4,12 @@
   "private": true,
   "description": "Web page that shows what a Stellar transaction does before you sign it.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stellar-readback/readback-web.git"
+  },
+  "homepage": "https://stellar-readback.vercel.app",
+  "bugs": "https://github.com/stellar-readback/readback-web/issues",
   "author": "readback contributors",
   "type": "module",
   "engines": {

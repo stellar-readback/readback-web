@@ -30,3 +30,4 @@
 - A pasted transaction says that the reader selected the network, because the transaction does not name it.
 - A permission with no proof of who must approve has its own caution. Before, the page said that it did not know the step, also when it explained the same call.
 - Label data for 22 label files.
+- Simpler rules for contributors: one block of setup commands, and no change of `ROADMAP.md` in a pull request.

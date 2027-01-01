@@ -3,7 +3,7 @@ description: Suggest an improvement
 body:
   - type: markdown
     attributes:
-      value: First look at ROADMAP.md in this repo. Your idea can already be there.
+      value: First look at the open issues in this repo. Your idea can already be there.
   - type: textarea
     id: problem
     attributes:

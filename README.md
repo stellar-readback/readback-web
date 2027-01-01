@@ -1,12 +1,35 @@
 # readback-web
 
+[![CI](https://github.com/stellar-readback/readback-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stellar-readback/readback-web/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Open the page](https://img.shields.io/badge/open-the_page-17529c.svg)](https://stellar-readback.vercel.app)
+
 Your wallet asks you to sign something, and you do not understand it. Copy it, paste it on this page, and read what it does:
 
-> Send 25 USDC to GDEZZ…6V2X6
+> Swap 100 XLM for at least 24 USDC
+
+![The Readback page explains a contract call: "Swap 100 XLM for at least 24 USDC", then the values, what Readback does not know, and that no person has reviewed the labels](docs/images/swap.png)
 
 Open the page: <https://stellar-readback.vercel.app>. It is a draft: no person has reviewed the labels or the translations.
 
 If the page cannot explain a step, it says so clearly. Then you know that you must stop and ask.
+
+## What is different here
+
+Readback says what a **contract call** means, with words that belong to one exact version of the contract:
+
+- **Exact version.** Each label file belongs to the hash of the contract code. If the contract gets new code, the labels stop, and you see the raw call.
+- **Evidence.** Each label file has a review file: where the source code is, and what proves that the contract on the network came from it. If there is no proof, the file says so.
+- **No guess.** If one check fails, there is no explanation, only the raw call and the reason.
+
+**Readback and SoroSentinel Guard.** The maintainer of Readback also works on [SoroSentinel Guard](https://github.com/SoroSentinel/Sorosentinel-guard). The two answer different questions:
+
+| | Question | How |
+|---|---|---|
+| Readback | What does this call mean? | Labels for each contract version, in English, Spanish and French |
+| Guard | What can this transaction do to my accounts? | Simulation, balance changes, and a list of findings |
+
+Readback does not simulate, and it does not look for risks. Guard has no labels for each contract. You can use the two together.
 
 ## The pages
 
@@ -61,14 +84,22 @@ The network servers are in `lib/networks.ts`. The site has a security policy tha
 
 More documents: [roadmap](ROADMAP.md), [how to put the page online](docs/hosting.md), [project structure](docs/project_structure.md), [constraints for AI agents](docs/Constraints.md), [architecture](https://github.com/stellar-readback/readback-core/blob/main/docs/ARCHITECTURE.md), [data flow](https://github.com/stellar-readback/readback-core/blob/main/docs/FLOW.md) and [decisions](https://github.com/stellar-readback/readback-core/blob/main/docs/Decision.md).
 
+## Help
+
+You can help with code, labels or words. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup in one block, and the [open issues](https://github.com/stellar-readback/readback-web/issues) say what is necessary.
+
+| Maintainer | Questions | Security problems |
+|---|---|---|
+| [@Teescom](https://github.com/Teescom) | [Open an issue](https://github.com/stellar-readback/readback-web/issues/new/choose) | [Report in private](https://github.com/stellar-readback/readback-web/security/advisories/new) |
+
 ## The four repos
 
 | Repo | What it is |
 |---|---|
-| `readback-core` | The library that reads a call and explains it |
-| `readback-cli` | The command line tool to write, check and use label files |
-| `readback-labels` | The label files, with the evidence for each one |
-| `readback-web` | The web page for everybody |
+| [`readback-core`](https://github.com/stellar-readback/readback-core) | The library that reads a call and explains it |
+| [`readback-cli`](https://github.com/stellar-readback/readback-cli) | The command line tool to write, check and use label files |
+| [`readback-labels`](https://github.com/stellar-readback/readback-labels) | The label files, with the evidence for each one |
+| [`readback-web`](https://github.com/stellar-readback/readback-web) | The web page for everybody |
 
 ## License
 
