@@ -7,6 +7,8 @@ Thank you for your interest. Small changes are welcome, and corrections of words
 3. Run the checks below.
 4. Open a pull request. Say what you changed and how you checked it.
 
+A [malware check](https://github.com/stellar-readback/readback-core/blob/main/security/README.md) reads each pull request. If it says that a maintainer must look at a place, you do not need to do anything.
+
 You do not need to change `ROADMAP.md`. A maintainer updates it after the merge, so pull requests do not conflict there. If you find a different problem, open an issue for it.
 
 If something is not clear, ask in the issue.

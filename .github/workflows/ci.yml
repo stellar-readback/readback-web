@@ -57,11 +57,11 @@ jobs:
           node-version: 22
       - name: Build readback-core
         working-directory: readback-core
-        run: npm ci && npm run build
+        run: npm ci --ignore-scripts && npm run build
       - name: Build readback-labels
         working-directory: readback-labels
-        run: npm ci && npm run build
-      - run: npm ci
+        run: npm ci --ignore-scripts && npm run build
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
       - run: npm run lint
