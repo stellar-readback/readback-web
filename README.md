@@ -37,7 +37,7 @@ Readback does not simulate, and it does not look for risks. Guard has no labels 
 - **Label editor**: choose a contract, name its values in a form, see the result, and download the label file.
 - **Learn**: what a transaction is, what signing means, and what this page cannot do. For people who are new to this.
 
-The page, the 404 page, and the no-JavaScript notice are in English, Spanish and French. No person has checked the translations yet. The bundled label data currently covers 28 mainnet contracts (all drafts).
+The page and its 404 page are in English, Spanish and French. No person has checked the translations yet. The page has 28 label files, one for each version of contract code. All of them are drafts.
 
 ## What happens with your data
 
