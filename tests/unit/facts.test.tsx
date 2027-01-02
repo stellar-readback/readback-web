@@ -64,10 +64,10 @@ describe("on the page", () => {
     expect(document.body.textContent).not.toContain(facts.in_the_past);
   });
 
-  it("the examples have no time in the past", async () => {
+  it("the examples have no time in the past, by the clock of today", async () => {
     for (const example of EXAMPLES) {
       const outcome = await readExample(example);
-      if (outcome.ok) render(<Result reading={outcome.reading} />);
+      if (outcome.ok) render(<Result reading={{ ...outcome.reading, readAt: Date.now() }} />);
     }
     expect(document.body.textContent).not.toContain(MESSAGES.en.result.facts.in_the_past);
   });

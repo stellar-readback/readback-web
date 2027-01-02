@@ -42,7 +42,7 @@ test.describe("examples without a network", () => {
 
     await button(t.check.example.swap).click();
     await expect(page.getByTestId("sentence")).toHaveText(phrase("en", "Swap tokens", { "You pay": "100 XLM", "Min. received": "24 USDC" }));
-    await expect(main.getByText(/January 1, 2027/).first()).toBeVisible();
+    await expect(main.getByText(/January 1, 2040/).first()).toBeVisible();
     await expect(main.getByRole("article").getByText(t.result.draft)).toBeVisible();
     await expect(main.locator("ul.tree").getByText(t.result.draft)).toBeVisible();
     await expect(main.getByRole("article").getByText(t.result.labels("Soroswap router"))).toBeVisible();

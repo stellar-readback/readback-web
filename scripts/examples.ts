@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { StrKey } from "@stellar/stellar-sdk";
 import * as xdr from "@stellar/stellar-sdk/xdr";
 import { createRpcResolver } from "stellar-readback/rpc";
+import { EXAMPLE_END_TIME } from "../lib/example-time.ts";
 import { NETWORKS } from "../lib/networks.ts";
 
 const XLM = "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA";
@@ -55,7 +56,7 @@ const examples = [
     xdr: transaction({
       contract: ROUTER,
       fn: "swap_exact_tokens_for_tokens",
-      args: [i128(1_000_000_000n), i128(240_000_000n), { vec: [address(XLM), address(USDC)] }, address(me), { u64: "1798761600" }],
+      args: [i128(1_000_000_000n), i128(240_000_000n), { vec: [address(XLM), address(USDC)] }, address(me), { u64: EXAMPLE_END_TIME }],
       below: [{ contract: XLM, fn: "transfer", args: [address(me), address(PAIR), i128(1_000_000_000n)] }],
     }),
   },
