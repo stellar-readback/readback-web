@@ -33,15 +33,15 @@ Readback does not simulate, and it does not look for risks. Guard has no labels 
 
 ## The pages
 
-- **Check**: paste a transaction, or the hash of a recent transaction.
+- **Check**: paste a transaction, or the hash of a recent transaction. You can also copy the full explanation (including all cautions and full addresses) as plain text.
 - **Label editor**: choose a contract, name its values in a form, see the result, and download the label file.
 - **Learn**: what a transaction is, what signing means, and what this page cannot do. For people who are new to this.
 
-The page is in English, Spanish and French. No person has checked the translations yet.
+The page and its 404 page are in English, Spanish and French. No person has checked the translations yet. The page has 28 label files, one for each version of contract code. All of them are drafts.
 
 ## What happens with your data
 
-- Your browser reads the transaction. The text that you paste does not leave the page.
+- Your browser reads the transaction and builds any plain-text copy locally. The text that you paste does not leave the page.
 - The page asks a Stellar network server about the contracts. That server sees the contract IDs and your internet address. If you paste a transaction hash, the page asks you first, because a private key can look the same. If you agree, the server also sees the hash.
 - If the text looks like a secret key or recovery words, the page clears the field and sends nothing. This is a help, not a guarantee. Never paste a secret.
 - The page stores only your choice of language and network.
