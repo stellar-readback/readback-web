@@ -2,6 +2,7 @@ import * as xdr from "@stellar/stellar-sdk/xdr";
 import {
   type DescriptorDocument, type FieldDescriptor, type InvocationView, type PathStep, readInvocation, type Resolver,
 } from "stellar-readback";
+import { EXAMPLE_END_TIME } from "./example-time.ts";
 
 type TypeJson = string | {
   option?: { value_type: TypeJson };
@@ -75,7 +76,7 @@ function sampleArguments(contract: Contract, inputs: Member[], fields: FieldDesc
   const number = (path: PathStep[], usual: string): string => {
     const field = fields.find((item) => at(path, item.path));
     if (field?.format === "enum") return Object.keys(field.values ?? {})[0] ?? usual;
-    if (field?.format === "timestamp") return "1798761600";
+    if (field?.format === "timestamp") return EXAMPLE_END_TIME;
     if (field?.format === "duration") return "86400";
     return usual;
   };

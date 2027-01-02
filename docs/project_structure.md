@@ -60,6 +60,7 @@ This repo is one Next.js app. It is not an npm package (`private: true`). For th
 │   ├── label-source.ts        What a review permits the page to say about a contract
 │   ├── labels.ts              Access to data/labels.json
 │   ├── examples.ts            Access to data/examples.json
+│   ├── example-time.ts        End time of the made-up calls in the examples and the editor
 │   ├── messages.ts            All text of the page in three languages
 │   ├── networks.ts            RPC servers. The security policy uses them
 │   ├── settings.ts            Language and network, in browser storage
